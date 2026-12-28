@@ -10,7 +10,7 @@ namespace Quantum
         /// <summary>
         /// Версия программы
         /// </summary>
-        public static string ProgramVersion = "1.8.2";
+        public static string ProgramVersion = "1.8.3";
         /// <summary>
         /// База данных конфига
         /// </summary>

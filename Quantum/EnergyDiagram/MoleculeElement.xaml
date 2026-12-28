@@ -16,8 +16,8 @@
         </ContextMenu>
     </UserControl.ContextMenu>
     <Grid>
-        <Rectangle x:Name="CardBackground" Fill="White" Stroke="#FFD1D5DB" StrokeThickness="1"
-                   RadiusX="8" RadiusY="8" Margin="5"/>
+        <Rectangle x:Name="CardBackground" Fill="White" Stroke="Transparent" StrokeThickness="0"
+                   RadiusX="0" RadiusY="0" Margin="0"/>
         <Line x:Name="HOMO_Line" Stroke="#FF1D4E89" StrokeThickness="2.5"
               StrokeStartLineCap="Round" StrokeEndLineCap="Round" X1="50" X2="150" Y1="400" Y2="400"/>
         <Line x:Name="LUMO_Line" Stroke="#FFB03A2E" StrokeThickness="2.5"

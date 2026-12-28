@@ -16,7 +16,6 @@ namespace Quantum
         private static readonly Brush ScientificArrowBrush = new SolidColorBrush(Color.FromRgb(0x37, 0x41, 0x51));
         private static readonly Brush ScientificTextBrush = new SolidColorBrush(Color.FromRgb(0x1F, 0x29, 0x37));
         private static readonly Brush ScientificNameBrush = new SolidColorBrush(Color.FromRgb(0x11, 0x18, 0x27));
-        private static readonly Brush ScientificBorderBrush = new SolidColorBrush(Color.FromRgb(0xD1, 0xD5, 0xDB));
 
         private bool strictBlackStyle = false;
 
@@ -159,8 +158,23 @@ namespace Quantum
             Name_Label.Foreground = nameBrush;
             // Значение щели всегда чёрное, независимо от выбранного стиля.
             Delta_Label.Foreground = Brushes.Black;
-            CardBackground.Stroke = strictBlackStyle ? Brushes.Black : ScientificBorderBrush;
+            // Фон молекулярного блока всегда белый и без рамки: диаграмма
+            // для статей должна выглядеть единым однотонным полем.
+            CardBackground.Stroke = Brushes.Transparent;
+            CardBackground.StrokeThickness = 0;
             SelectedRect.Stroke = strictBlackStyle ? Brushes.Black : ScientificHomoBrush;
+        }
+
+        /// <summary>
+        /// Временно скрывает/показывает подсветку выделения при подготовке
+        /// вывода для статьи (копирование, печать).
+        /// </summary>
+        public void SetOutputMode(bool output)
+        {
+            if (output)
+                SelectedRect.Visibility = Visibility.Hidden;
+            else
+                SelectedRect.Visibility = selected ? Visibility.Visible : Visibility.Hidden;
         }
 
         /// <summary>

@@ -204,7 +204,17 @@ namespace Quantum
         /// </summary>
         public void CopyBitmapImageToClipboard()
         {
-            WPF_to_WMF_Converter.CopyUIElementToClipboard(Field, 3);
+            foreach (MoleculeElement ME in Elements)
+                ME.SetOutputMode(true);
+            try
+            {
+                WPF_to_WMF_Converter.CopyUIElementToClipboard(Field, 3);
+            }
+            finally
+            {
+                foreach (MoleculeElement ME in Elements)
+                    ME.SetOutputMode(false);
+            }
         }
 
         /// <summary>
@@ -227,21 +237,31 @@ namespace Quantum
             PrintDialog printDlg = new PrintDialog();
             if (printDlg.ShowDialog() != true) return;
 
-            double pageWidth = printDlg.PrintableAreaWidth;
-            double pageHeight = printDlg.PrintableAreaHeight;
-            double contentWidth = Math.Max(Field.ActualWidth, 1);
-            double contentHeight = Math.Max(Field.ActualHeight, 1);
-            double scale = Math.Min(pageWidth / contentWidth, pageHeight / contentHeight);
-            if (double.IsNaN(scale) || double.IsInfinity(scale) || scale <= 0) scale = 1;
-
-            DrawingVisual visual = new DrawingVisual();
-            using (DrawingContext dc = visual.RenderOpen())
+            foreach (MoleculeElement ME in Elements)
+                ME.SetOutputMode(true);
+            try
             {
-                dc.DrawRectangle(Brushes.White, null, new Rect(0, 0, pageWidth, pageHeight));
-                VisualBrush vb = new VisualBrush(Field) { Stretch = Stretch.Uniform };
-                dc.DrawRectangle(vb, null, new Rect(0, 0, contentWidth * scale, contentHeight * scale));
+                double pageWidth = printDlg.PrintableAreaWidth;
+                double pageHeight = printDlg.PrintableAreaHeight;
+                double contentWidth = Math.Max(Field.ActualWidth, 1);
+                double contentHeight = Math.Max(Field.ActualHeight, 1);
+                double scale = Math.Min(pageWidth / contentWidth, pageHeight / contentHeight);
+                if (double.IsNaN(scale) || double.IsInfinity(scale) || scale <= 0) scale = 1;
+
+                DrawingVisual visual = new DrawingVisual();
+                using (DrawingContext dc = visual.RenderOpen())
+                {
+                    dc.DrawRectangle(Brushes.White, null, new Rect(0, 0, pageWidth, pageHeight));
+                    VisualBrush vb = new VisualBrush(Field) { Stretch = Stretch.Uniform };
+                    dc.DrawRectangle(vb, null, new Rect(0, 0, contentWidth * scale, contentHeight * scale));
+                }
+                printDlg.PrintVisual(visual, "Диаграмма энергий");
             }
-            printDlg.PrintVisual(visual, "Диаграмма энергий");
+            finally
+            {
+                foreach (MoleculeElement ME in Elements)
+                    ME.SetOutputMode(false);
+            }
         }
 
         private void OnDblClick(object sender, MouseButtonEventArgs e)
