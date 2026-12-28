@@ -53,7 +53,9 @@ namespace Quantum
         private void SetStatus(string text, bool isError)
         {
             StatusLabel.Text = text ?? "";
-            StatusLabel.Foreground = isError ? Brushes.Firebrick : Brushes.SeaGreen;
+            StatusLabel.Foreground = isError
+                ? new SolidColorBrush(Color.FromRgb(0x99, 0x1B, 0x1B))
+                : new SolidColorBrush(Color.FromRgb(0x16, 0x65, 0x34));
         }
 
         /// <summary>

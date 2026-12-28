@@ -16,30 +16,30 @@
         </ContextMenu>
     </UserControl.ContextMenu>
     <Grid>
-        <Rectangle x:Name="CardBackground" Fill="White" Stroke="#FFE2E8F0" StrokeThickness="1"
+        <Rectangle x:Name="CardBackground" Fill="White" Stroke="#FFD1D5DB" StrokeThickness="1"
                    RadiusX="8" RadiusY="8" Margin="5"/>
-        <Line x:Name="HOMO_Line" Stroke="#FF2563EB" StrokeThickness="2.5"
+        <Line x:Name="HOMO_Line" Stroke="#FF1D4E89" StrokeThickness="2.5"
               StrokeStartLineCap="Round" StrokeEndLineCap="Round" X1="50" X2="150" Y1="400" Y2="400"/>
-        <Line x:Name="LUMO_Line" Stroke="#FFF97316" StrokeThickness="2.5"
+        <Line x:Name="LUMO_Line" Stroke="#FFB03A2E" StrokeThickness="2.5"
               StrokeStartLineCap="Round" StrokeEndLineCap="Round" X1="50" X2="150" Y1="230" Y2="230"/>
-        <Line x:Name="Arrow_Line" Stroke="#FF64748B" StrokeThickness="1.2" X1="70" X2="70" Y1="230" Y2="400"/>
-        <Polygon x:Name="Arrow_Up" Fill="#FF64748B" Stroke="#FF64748B" StrokeThickness="1"
+        <Line x:Name="Arrow_Line" Stroke="#FF374151" StrokeThickness="1.2" X1="70" X2="70" Y1="230" Y2="400"/>
+        <Polygon x:Name="Arrow_Up" Fill="#FF374151" Stroke="#FF374151" StrokeThickness="1"
                  Points="70, 230, 65, 240, 75, 240"/>
-        <Polygon x:Name="Arrow_Down" Fill="#FF64748B" Stroke="#FF64748B" StrokeThickness="1"
+        <Polygon x:Name="Arrow_Down" Fill="#FF374151" Stroke="#FF374151" StrokeThickness="1"
                  Points="70, 400, 65, 390, 75, 390"/>
         <Label x:Name="HOMO_Label" VerticalAlignment="Top" Margin="0,400,0,0" Content="-6.6584"
-               FontSize="20" HorizontalAlignment="Center" Foreground="#FF334155" FontWeight="SemiBold" Padding="0"/>
+               FontSize="20" HorizontalAlignment="Center" Foreground="#FF1F2937" FontWeight="SemiBold" Padding="0"/>
         <Label x:Name="LUMO_Label" VerticalAlignment="Top" Margin="0,190,0,0" Content="-2.6584"
-               FontSize="20" HorizontalAlignment="Center" Foreground="#FF334155" FontWeight="SemiBold" Padding="0"/>
+               FontSize="20" HorizontalAlignment="Center" Foreground="#FF1F2937" FontWeight="SemiBold" Padding="0"/>
         <Label x:Name="Delta_Label" VerticalAlignment="Top" Margin="70,300,0,0" Content="4.0000"
-               FontSize="24" HorizontalAlignment="Left" Foreground="#FF2563EB" FontWeight="Bold" Padding="0"/>
+               FontSize="24" HorizontalAlignment="Left" Foreground="#FF000000" FontWeight="Bold" Padding="0"/>
         <Label x:Name="Name_Label" VerticalAlignment="Top" Margin="0,440,0,0" Content="1a"
-               FontSize="20" HorizontalAlignment="Center" Foreground="#FF0F172A" FontWeight="Bold" Padding="0"/>
+               FontSize="20" HorizontalAlignment="Center" Foreground="#FF111827" FontWeight="Bold" Padding="0"/>
         <Image x:Name="HOMO_Image" HorizontalAlignment="Center" VerticalAlignment="Top"
                MaxWidth="200" MaxHeight="200" RenderOptions.BitmapScalingMode="HighQuality"/>
         <Image x:Name="LUMO_Image" HorizontalAlignment="Center" VerticalAlignment="Top"
                MaxWidth="200" MaxHeight="200" RenderOptions.BitmapScalingMode="HighQuality"/>
-        <Rectangle x:Name="SelectedRect" Fill="Transparent" Stroke="#FF2563EB" StrokeThickness="3"
+        <Rectangle x:Name="SelectedRect" Fill="Transparent" Stroke="#FF1D4E89" StrokeThickness="3"
                    RadiusX="8" RadiusY="8" Margin="3" Visibility="Hidden"/>
     </Grid>
 </UserControl>

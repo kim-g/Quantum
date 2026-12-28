@@ -23,6 +23,7 @@ namespace Quantum
         protected double MinEnergy = -1;
         protected double MaxEnergy = 0;
         protected double elementwidth = 200;
+        private bool strictBlackStyle = false;
 
         public delegate void UpdateEvent(object sender);
         public event UpdateEvent Updated;
@@ -95,6 +96,22 @@ namespace Quantum
         }
 
         /// <summary>
+        /// Строгий чёрно-белый стиль оформления диаграммы (кроме значений щелей —
+        /// они всегда отображаются чёрным).
+        /// </summary>
+        public bool StrictBlackStyle
+        {
+            get => strictBlackStyle;
+            set
+            {
+                if (strictBlackStyle == value) return;
+                strictBlackStyle = value;
+                foreach (MoleculeElement ME in Elements)
+                    ME.StrictBlackStyle = strictBlackStyle;
+            }
+        }
+
+        /// <summary>
         /// Выделенные молекулы на диаграмме.
         /// </summary>
         public List<EnergyElement> SelectedElements
@@ -141,6 +158,7 @@ namespace Quantum
                 Elements.Add(ME);
 
                 ME.Source = EE;
+                ME.StrictBlackStyle = StrictBlackStyle;
                 ME.Min = MinEnergy;
                 ME.Max = MaxEnergy;
                 ME.FontSize = FontSize;

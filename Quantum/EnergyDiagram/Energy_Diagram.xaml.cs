@@ -193,6 +193,7 @@ namespace Quantum
             if (Energies == null || DB == null) return;
 
             DB.SaveParameter("fontsize", Energies.FontSize);
+            DB.SaveParameter("black_style", Energies.StrictBlackStyle ? 1 : 0);
 
             foreach (EnergyElement EE in Energies.Source.Where(t => t.Modifyed).ToList())
                 DB.SaveMolecule(EE);
@@ -230,6 +231,10 @@ namespace Quantum
 
             FontSizeSlider.Value = Energies.FontSize;
 
+            bool strictBlackStyle = DB.LoadParameter("black_style") == "1";
+            Energies.StrictBlackStyle = strictBlackStyle;
+            BlackStyleToggle.IsChecked = strictBlackStyle;
+
             Energies.Source.Clear();
             using (DataTable dt = DB.ReadTable("SELECT `id` FROM `elements` ORDER BY `id`"))
             {
@@ -256,6 +261,14 @@ namespace Quantum
             if (FS_Label != null) FS_Label.Text = $"{FontSizeSlider.Value:F1}";
             Energies.Update();
             Dispatcher.BeginInvoke(new SimpleDelegate(Save), null);
+        }
+
+        private void BlackStyleToggle_Changed(object sender, RoutedEventArgs e)
+        {
+            if (Energies == null) return;
+            Energies.StrictBlackStyle = BlackStyleToggle.IsChecked == true;
+            if (DB != null && IsLoaded)
+                Save();
         }
 
         private void Window_KeyDown(object sender, KeyEventArgs e)

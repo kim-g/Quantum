@@ -7,10 +7,10 @@
         mc:Ignorable="d"
         Title="Добавить молекулу" Width="500" Height="640"
         SizeToContent="Height" ShowInTaskbar="False" ResizeMode="NoResize"
-        WindowStartupLocation="CenterOwner" Background="#FFF1F5F9">
+        WindowStartupLocation="CenterOwner" Background="#FFF3F4F6">
     <Window.Resources>
         <Style x:Key="FieldLabel" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="#FF334155"/>
+            <Setter Property="Foreground" Value="#FF374151"/>
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Margin" Value="0,0,0,4"/>
@@ -19,17 +19,17 @@
             <Setter Property="MinHeight" Value="30"/>
             <Setter Property="Padding" Value="8,5,8,5"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
-            <Setter Property="BorderBrush" Value="#FFCBD5E1"/>
+            <Setter Property="BorderBrush" Value="#FFD1D5DB"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Background" Value="White"/>
-            <Setter Property="Foreground" Value="#FF0F172A"/>
+            <Setter Property="Foreground" Value="#FF111827"/>
             <Setter Property="FontSize" Value="13"/>
         </Style>
         <Style x:Key="ImageBox" TargetType="Button">
             <Setter Property="Width" Value="200"/>
             <Setter Property="Height" Value="200"/>
-            <Setter Property="Background" Value="#FFF8FAFC"/>
-            <Setter Property="BorderBrush" Value="#FFCBD5E1"/>
+            <Setter Property="Background" Value="#FFFAFAFA"/>
+            <Setter Property="BorderBrush" Value="#FFD1D5DB"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="ToolTip" Value="Нажмите, чтобы вставить изображение из буфера обмена"/>
@@ -44,7 +44,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#FF2563EB"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#FF374151"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="Bd" Property="Opacity" Value="0.85"/>
@@ -55,7 +55,7 @@
             </Setter>
         </Style>
         <Style x:Key="PrimaryButton" TargetType="Button">
-            <Setter Property="Background" Value="#FF2563EB"/>
+            <Setter Property="Background" Value="#FF1F2937"/>
             <Setter Property="Foreground" Value="White"/>
             <Setter Property="Padding" Value="20,8,20,8"/>
             <Setter Property="BorderThickness" Value="0"/>
@@ -82,17 +82,17 @@
             </Setter>
         </Style>
         <Style x:Key="SecondaryButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
-            <Setter Property="Background" Value="#FFE2E8F0"/>
-            <Setter Property="Foreground" Value="#FF1E293B"/>
+            <Setter Property="Background" Value="#FFE5E7EB"/>
+            <Setter Property="Foreground" Value="#FF111827"/>
         </Style>
     </Window.Resources>
 
     <Grid Margin="16">
         <StackPanel>
             <TextBlock x:Name="TitleText" Text="Новая молекула" FontSize="20" FontWeight="SemiBold"
-                       Foreground="#FF0F172A"/>
+                       Foreground="#FF111827"/>
             <TextBlock Text="Укажите шифр и энергии орбиталей. Изображения HOMO и LUMO вставляются из буфера обмена нажатием на поле."
-                       Foreground="#FF64748B" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,14"/>
+                       Foreground="#FF6B7280" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,14"/>
 
             <TextBlock Text="Шифр молекулы" Style="{StaticResource FieldLabel}"/>
             <TextBox x:Name="MolNameTB" Style="{StaticResource InputBox}" Margin="0,0,0,12"/>
@@ -111,7 +111,7 @@
                             <Image x:Name="HOMO_Img" Stretch="Uniform" Margin="6" IsHitTestVisible="False"/>
                             <TextBlock x:Name="HOMO_Placeholder"
                                        Text="Нажмите, чтобы вставить изображение из буфера обмена"
-                                       Foreground="#FF94A3B8" FontSize="12" TextAlignment="Center"
+                                       Foreground="#FF9CA3AF" FontSize="12" TextAlignment="Center"
                                        TextWrapping="Wrap" VerticalAlignment="Center" HorizontalAlignment="Center"
                                        Margin="18" IsHitTestVisible="False"/>
                         </Grid>
@@ -128,7 +128,7 @@
                             <Image x:Name="LUMO_Img" Stretch="Uniform" Margin="6" IsHitTestVisible="False"/>
                             <TextBlock x:Name="LUMO_Placeholder"
                                        Text="Нажмите, чтобы вставить изображение из буфера обмена"
-                                       Foreground="#FF94A3B8" FontSize="12" TextAlignment="Center"
+                                       Foreground="#FF9CA3AF" FontSize="12" TextAlignment="Center"
                                        TextWrapping="Wrap" VerticalAlignment="Center" HorizontalAlignment="Center"
                                        Margin="18" IsHitTestVisible="False"/>
                         </Grid>
@@ -139,7 +139,7 @@
             </Grid>
 
             <TextBlock x:Name="StatusLabel" MinHeight="18" FontSize="12" TextWrapping="Wrap"
-                       Foreground="#FF64748B" Margin="0,10,0,0"/>
+                       Foreground="#FF6B7280" Margin="0,10,0,0"/>
 
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
                 <Button x:Name="SaveBtn" Content="Добавить" Style="{StaticResource PrimaryButton}"

@@ -11,9 +11,19 @@ namespace Quantum
     /// </summary>
     public partial class MoleculeElement : UserControl
     {
+        private static readonly Brush ScientificHomoBrush = new SolidColorBrush(Color.FromRgb(0x1D, 0x4E, 0x89));
+        private static readonly Brush ScientificLumoBrush = new SolidColorBrush(Color.FromRgb(0xB0, 0x3A, 0x2E));
+        private static readonly Brush ScientificArrowBrush = new SolidColorBrush(Color.FromRgb(0x37, 0x41, 0x51));
+        private static readonly Brush ScientificTextBrush = new SolidColorBrush(Color.FromRgb(0x1F, 0x29, 0x37));
+        private static readonly Brush ScientificNameBrush = new SolidColorBrush(Color.FromRgb(0x11, 0x18, 0x27));
+        private static readonly Brush ScientificBorderBrush = new SolidColorBrush(Color.FromRgb(0xD1, 0xD5, 0xDB));
+
+        private bool strictBlackStyle = false;
+
         public MoleculeElement()
         {
             InitializeComponent();
+            ApplyStyle();
             SizeChanged += MoleculeElement_SizeChanged;
             Update();
         }
@@ -112,6 +122,45 @@ namespace Quantum
                     source.Selected = selected;
                 SelectedRect.Visibility = selected ? Visibility.Visible : Visibility.Hidden;
             }
+        }
+
+        /// <summary>
+        /// Строгий чёрно-белый стиль оформления элементов диаграммы.
+        /// Значение энергетической щели всегда остаётся чёрным.
+        /// </summary>
+        public bool StrictBlackStyle
+        {
+            get => strictBlackStyle;
+            set
+            {
+                if (strictBlackStyle == value) return;
+                strictBlackStyle = value;
+                ApplyStyle();
+            }
+        }
+
+        private void ApplyStyle()
+        {
+            Brush homoBrush = strictBlackStyle ? Brushes.Black : ScientificHomoBrush;
+            Brush lumoBrush = strictBlackStyle ? Brushes.Black : ScientificLumoBrush;
+            Brush arrowBrush = strictBlackStyle ? Brushes.Black : ScientificArrowBrush;
+            Brush textBrush = strictBlackStyle ? Brushes.Black : ScientificTextBrush;
+            Brush nameBrush = strictBlackStyle ? Brushes.Black : ScientificNameBrush;
+
+            HOMO_Line.Stroke = homoBrush;
+            LUMO_Line.Stroke = lumoBrush;
+            Arrow_Line.Stroke = arrowBrush;
+            Arrow_Up.Fill = arrowBrush;
+            Arrow_Up.Stroke = arrowBrush;
+            Arrow_Down.Fill = arrowBrush;
+            Arrow_Down.Stroke = arrowBrush;
+            HOMO_Label.Foreground = textBrush;
+            LUMO_Label.Foreground = textBrush;
+            Name_Label.Foreground = nameBrush;
+            // Значение щели всегда чёрное, независимо от выбранного стиля.
+            Delta_Label.Foreground = Brushes.Black;
+            CardBackground.Stroke = strictBlackStyle ? Brushes.Black : ScientificBorderBrush;
+            SelectedRect.Stroke = strictBlackStyle ? Brushes.Black : ScientificHomoBrush;
         }
 
         /// <summary>
