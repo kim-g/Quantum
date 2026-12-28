@@ -1,4 +1,4 @@
-﻿using System.Data;
+using System.Data;
 using System.IO;
 
 namespace Quantum
@@ -329,6 +329,7 @@ namespace Quantum
                 RAM = RAM,
                 Hessian = Hessian,
                 Charges = Charges,
+                Spins = Spins,
                 TDDFT = TDDFT,
                 Solvent = Solvent,
                 Output = Output

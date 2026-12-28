@@ -1,0 +1,455 @@
+<Window x:Class="Quantum.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="Настройки Quantum" Height="660" Width="920" MinHeight="540" MinWidth="820"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Background="#FFF1F5F9">
+    <Window.Resources>
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#FF334155"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,0,12,0"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+        <Style x:Key="InputBox" TargetType="TextBox">
+            <Setter Property="MinHeight" Value="30"/>
+            <Setter Property="Padding" Value="7,5,7,5"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="BorderBrush" Value="#FFCBD5E1"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="Foreground" Value="#FF0F172A"/>
+        </Style>
+        <Style x:Key="InputCombo" TargetType="ComboBox">
+            <Setter Property="MinHeight" Value="30"/>
+            <Setter Property="Padding" Value="7,4,7,4"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="BorderBrush" Value="#FFCBD5E1"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Background" Value="White"/>
+        </Style>
+        <Style x:Key="BrowseBtn" TargetType="Button">
+            <Setter Property="Width" Value="34"/>
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="Margin" Value="6,0,0,0"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Background" Value="#FFE2E8F0"/>
+            <Setter Property="Foreground" Value="#FF1E293B"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style x:Key="PrimaryButton" TargetType="Button">
+            <Setter Property="Background" Value="#FF2563EB"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Padding" Value="22,8,22,8"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                                CornerRadius="8" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.88"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.72"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="SecondaryButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
+            <Setter Property="Background" Value="#FFE2E8F0"/>
+            <Setter Property="Foreground" Value="#FF1E293B"/>
+            <Setter Property="Margin" Value="8,0,0,0"/>
+        </Style>
+        <Style x:Key="SectionTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="20"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#FF0F172A"/>
+            <Setter Property="Margin" Value="0,0,0,4"/>
+        </Style>
+        <Style x:Key="SectionHint" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#FF64748B"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Margin" Value="0,0,0,18"/>
+        </Style>
+        <Style x:Key="GroupHeader" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#FF334155"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Margin" Value="0,12,0,8"/>
+        </Style>
+        <Style x:Key="CheckBoxStyle" TargetType="CheckBox">
+            <Setter Property="Foreground" Value="#FF334155"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,0,0,10"/>
+        </Style>
+        <Style x:Key="SeparatorLine" TargetType="Border">
+            <Setter Property="Height" Value="1"/>
+            <Setter Property="Background" Value="#FFE2E8F0"/>
+            <Setter Property="Margin" Value="0,14,0,14"/>
+        </Style>
+        <Style x:Key="NavItem" TargetType="ListBoxItem">
+            <Setter Property="Foreground" Value="#FF334155"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Padding" Value="12,10"/>
+            <Setter Property="Margin" Value="0,0,0,4"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="8"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#FFE2E8F0"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#FF2563EB"/>
+                                <Setter Property="Foreground" Value="White"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="220"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Навигация по группам настроек -->
+        <Border Grid.Row="0" Grid.Column="0" Background="White" CornerRadius="12" Padding="10" Margin="0,0,12,0">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="РАЗДЕЛЫ" FontSize="11" FontWeight="Bold"
+                           Foreground="#FF94A3B8" Margin="8,4,0,10"/>
+                <ListBox x:Name="NavList" BorderThickness="0" Background="Transparent"
+                         ItemContainerStyle="{StaticResource NavItem}"
+                         SelectionChanged="NavList_SelectionChanged">
+                    <ListBoxItem Content="Общие"/>
+                    <ListBoxItem Content="Генерация по шаблонам"/>
+                    <ListBoxItem Content="Генерация по нодам"/>
+                    <ListBoxItem Content="HOMO-LUMO диаграммы"/>
+                    <ListBoxItem Content="AutoDock Vina"/>
+                </ListBox>
+            </DockPanel>
+        </Border>
+
+        <!-- Содержимое выбранной группы -->
+        <Border Grid.Row="0" Grid.Column="1" Background="White" CornerRadius="12" Padding="20,16,20,16">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <Grid>
+
+                    <!-- Общие -->
+                    <StackPanel x:Name="PanelGeneral">
+                        <TextBlock Text="Общие настройки" Style="{StaticResource SectionTitle}"/>
+                        <TextBlock Style="{StaticResource SectionHint}"
+                                   Text="Пути, которые используются сразу несколькими генераторами."/>
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="230"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Рабочая директория (шаблоны и ноды)" Style="{StaticResource FieldLabel}"/>
+                            <TextBox x:Name="WorkDirTB" Grid.Column="1" Style="{StaticResource InputBox}"/>
+                            <Button Grid.Column="2" Content="…" Style="{StaticResource BrowseBtn}"
+                                    Tag="WorkDirTB" Click="BrowseFolder_Click"/>
+                        </Grid>
+                        <TextBlock Foreground="#FF94A3B8" FontSize="11" TextWrapping="Wrap" Margin="230,0,0,14"
+                                   Text="Корневая папка, внутри которой создаются папки заказчиков и расчётных наборов."/>
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="230"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Open Babel (obabel.exe)" Style="{StaticResource FieldLabel}"/>
+                            <TextBox x:Name="ObabelTB" Grid.Column="1" Style="{StaticResource InputBox}"/>
+                            <Button Grid.Column="2" Content="…" Style="{StaticResource BrowseBtn}"
+                                    Tag="ObabelTB" Click="BrowseObabel_Click"/>
+                        </Grid>
+                        <TextBlock Foreground="#FF94A3B8" FontSize="11" TextWrapping="Wrap" Margin="230,0,0,0"
+                                   Text="Используется для генерации 3D-структур из ChemDraw (INPUT.xyz) и для конвертации лигандов AutoDock. Если obabel.exe доступен через PATH, достаточно оставить «obabel.exe»."/>
+                    </StackPanel>
+
+                    <!-- Генерация по шаблонам -->
+                    <StackPanel x:Name="PanelTemplates" Visibility="Collapsed">
+                        <TextBlock Text="Генерация по шаблонам" Style="{StaticResource SectionTitle}"/>
+                        <TextBlock Style="{StaticResource SectionHint}"
+                                   Text="Значения по умолчанию для окна «Проекты расчётов из шаблонов»."/>
+
+                        <TextBlock Text="Каталоги" Style="{StaticResource GroupHeader}"/>
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="230"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Поддиректория проекта" Style="{StaticResource FieldLabel}"/>
+                            <TextBox x:Name="ProjectDirTB" Grid.Column="1" Style="{StaticResource InputBox}"/>
+                            <Button Grid.Column="2" Content="…" Style="{StaticResource BrowseBtn}"
+                                    Tag="ProjectDirTB" Click="BrowseFolderIntoWorkDir_Click"/>
+                        </Grid>
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="230"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Шаблон" Style="{StaticResource FieldLabel}"/>
+                            <ComboBox x:Name="TemplateDirCB" Grid.Column="1" Style="{StaticResource InputCombo}"/>
+                        </Grid>
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="230"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Корень расчёта" Style="{StaticResource FieldLabel}"/>
+                            <ComboBox x:Name="RootCB" Grid.Column="1" Style="{StaticResource InputCombo}"/>
+                        </Grid>
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="230"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Растворитель по умолчанию" Style="{StaticResource FieldLabel}"/>
+                            <ComboBox x:Name="SolventCB" Grid.Column="1" Style="{StaticResource InputCombo}"/>
+                        </Grid>
+
+                        <Border Style="{StaticResource SeparatorLine}"/>
+
+                        <TextBlock Text="Нумерация и параметры расчёта" Style="{StaticResource GroupHeader}"/>
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="230"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Режим по умолчанию" Style="{StaticResource FieldLabel}"/>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                <RadioButton x:Name="RB_Range" Content="Диапазон" Margin="0,0,18,0" GroupName="TemplateMode"/>
+                                <RadioButton x:Name="RB_List" Content="Список" GroupName="TemplateMode"/>
+                            </StackPanel>
+                        </Grid>
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="230"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Диапазон подпапок: от / до" Style="{StaticResource FieldLabel}"/>
+                            <TextBox x:Name="FromTB" Grid.Column="1" Style="{StaticResource InputBox}" Width="70" HorizontalAlignment="Left"/>
+                            <TextBlock Grid.Column="2" Text="до" Margin="10,0" VerticalAlignment="Center" Foreground="#FF64748B"/>
+                            <TextBox x:Name="ToTB" Grid.Column="3" Style="{StaticResource InputBox}" Width="70" HorizontalAlignment="Left"/>
+                        </Grid>
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="230"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Список подпапок (через ;)" Style="{StaticResource FieldLabel}"/>
+                            <TextBox x:Name="ListTextTB" Grid.Column="1" Style="{StaticResource InputBox}"/>
+                        </Grid>
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="230"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Доп. параметры (замены a=b;...)" Style="{StaticResource FieldLabel}"/>
+                            <TextBox x:Name="AdditionalTB" Grid.Column="1" Style="{StaticResource InputBox}"/>
+                        </Grid>
+                        <CheckBox x:Name="ChargesCB" Content="Выводить зарядовые плотности" Style="{StaticResource CheckBoxStyle}"/>
+                        <CheckBox x:Name="HessianCB" Content="Численный гессиан (numfreq)" Style="{StaticResource CheckBoxStyle}"/>
+                        <CheckBox x:Name="ConstBondCB" Content="Фиксировать связь" Style="{StaticResource CheckBoxStyle}"
+                                  Checked="ConstBondCB_Checked" Unchecked="ConstBondCB_Checked"/>
+                        <Grid Margin="230,0,0,0" x:Name="ConstBondRow">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="70"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="70"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="70"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Атом 1" Style="{StaticResource FieldLabel}" Margin="0,0,6,0"/>
+                            <TextBox x:Name="Atom1TB" Grid.Column="1" Style="{StaticResource InputBox}"/>
+                            <TextBlock Grid.Column="2" Text="Атом 2" Style="{StaticResource FieldLabel}" Margin="12,0,6,0"/>
+                            <TextBox x:Name="Atom2TB" Grid.Column="3" Style="{StaticResource InputBox}"/>
+                            <TextBlock Grid.Column="4" Text="Длина, Å" Style="{StaticResource FieldLabel}" Margin="12,0,6,0"/>
+                            <TextBox x:Name="BondLengthTB" Grid.Column="5" Style="{StaticResource InputBox}"/>
+                        </Grid>
+                    </StackPanel>
+
+                    <!-- Генерация по нодам -->
+                    <StackPanel x:Name="PanelNodes" Visibility="Collapsed">
+                        <TextBlock Text="Генерация по нодам" Style="{StaticResource SectionTitle}"/>
+                        <TextBlock Style="{StaticResource SectionHint}"
+                                   Text="Значения по умолчанию для окна «Проекты для расчёта» (нодовый генератор)."/>
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="230"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Набор расчётных файлов" Style="{StaticResource FieldLabel}"/>
+                            <TextBox x:Name="CollectionDirTB" Grid.Column="1" Style="{StaticResource InputBox}"/>
+                        </Grid>
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="230"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Заказчик по умолчанию" Style="{StaticResource FieldLabel}"/>
+                            <ComboBox x:Name="OrdererCB" Grid.Column="1" Style="{StaticResource InputCombo}"/>
+                        </Grid>
+                        <TextBlock Foreground="#FF94A3B8" FontSize="11" TextWrapping="Wrap" Margin="230,0,0,14"
+                                   Text="Новые папки заказчиков создаются кнопкой «+» рядом со списком заказчиков в нодовом генераторе."/>
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="230"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Файловое хранилище по умолчанию" Style="{StaticResource FieldLabel}"/>
+                            <ComboBox x:Name="StorageCB" Grid.Column="1" Style="{StaticResource InputCombo}"/>
+                        </Grid>
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="230"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Заряд / мультиплетность" Style="{StaticResource FieldLabel}"/>
+                            <TextBox x:Name="NodeChargeTB" Grid.Column="1" Style="{StaticResource InputBox}" Width="70"/>
+                            <TextBlock Grid.Column="2" Text="мультиплетность" Style="{StaticResource FieldLabel}" Margin="16,0,6,0"/>
+                            <TextBox x:Name="NodeMultipletTB" Grid.Column="3" Style="{StaticResource InputBox}" Width="70"/>
+                        </Grid>
+                        <Border Style="{StaticResource SeparatorLine}"/>
+                        <TextBlock Style="{StaticResource SectionHint}"
+                                   Text="В нодовом генераторе можно добавить несколько ChemDraw-файлов (*.cdx, *.cdxml). При создании проекта каждый файл конвертируется Open Babel в 3D-структуру (молекулярная механика) и сохраняется как INPUT.xyz в папке соответствующего расчёта."/>
+                    </StackPanel>
+
+                    <!-- HOMO-LUMO -->
+                    <StackPanel x:Name="PanelEnergy" Visibility="Collapsed">
+                        <TextBlock Text="HOMO-LUMO диаграммы" Style="{StaticResource SectionTitle}"/>
+                        <TextBlock Style="{StaticResource SectionHint}"
+                                   Text="Настройки, используемые при создании новых диаграмм граничных орбиталей."/>
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="230"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Каталог файлов диаграмм (*.edb)" Style="{StaticResource FieldLabel}"/>
+                            <TextBox x:Name="EnergyDirTB" Grid.Column="1" Style="{StaticResource InputBox}"/>
+                            <Button Grid.Column="2" Content="…" Style="{StaticResource BrowseBtn}"
+                                    Tag="EnergyDirTB" Click="BrowseFolder_Click"/>
+                        </Grid>
+                        <TextBlock Foreground="#FF94A3B8" FontSize="11" TextWrapping="Wrap" Margin="230,0,0,14"
+                                   Text="Открывается по умолчанию в диалоге сохранения/открытия диаграммы."/>
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="230"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Размер шрифта по умолчанию" Style="{StaticResource FieldLabel}"/>
+                            <Grid Grid.Column="1">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Slider x:Name="EnergyFontSlider" Minimum="10" Maximum="40" TickFrequency="1"
+                                        IsSnapToTickEnabled="True" Value="20" VerticalAlignment="Center"
+                                        ValueChanged="EnergyFontSlider_ValueChanged"/>
+                                <TextBlock x:Name="EnergyFontLabel" Grid.Column="1" Text="20" Width="36"
+                                           TextAlignment="Right" VerticalAlignment="Center"
+                                           Foreground="#FF334155" FontWeight="SemiBold"/>
+                            </Grid>
+                        </Grid>
+                        <TextBlock Foreground="#FF94A3B8" FontSize="11" TextWrapping="Wrap" Margin="230,0,0,0"
+                                   Text="Применяется к новым файлам .edb. Для уже сохранённых диаграмм используется размер шрифта, сохранённый в самом файле."/>
+                    </StackPanel>
+
+                    <!-- AutoDock -->
+                    <StackPanel x:Name="PanelAutoDock" Visibility="Collapsed">
+                        <TextBlock Text="AutoDock Vina" Style="{StaticResource SectionTitle}"/>
+                        <TextBlock Style="{StaticResource SectionHint}"
+                                   Text="Пути и значения по умолчанию для генератора проектов молекулярного докинга."/>
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="230"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Каталог проектов" Style="{StaticResource FieldLabel}"/>
+                            <TextBox x:Name="AutoDockDirTB" Grid.Column="1" Style="{StaticResource InputBox}"/>
+                            <Button Grid.Column="2" Content="…" Style="{StaticResource BrowseBtn}"
+                                    Tag="AutoDockDirTB" Click="BrowseFolder_Click"/>
+                        </Grid>
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="230"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Заказчик по умолчанию" Style="{StaticResource FieldLabel}"/>
+                            <ComboBox x:Name="AutoDockOrdererCB" Grid.Column="1" Style="{StaticResource InputCombo}"/>
+                        </Grid>
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="230"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="AutoDock Vina (vina.exe)" Style="{StaticResource FieldLabel}"/>
+                            <TextBox x:Name="VinaPathTB" Grid.Column="1" Style="{StaticResource InputBox}"/>
+                            <Button Grid.Column="2" Content="…" Style="{StaticResource BrowseBtn}"
+                                    Tag="VinaPathTB" Click="BrowseExecutable_Click"/>
+                        </Grid>
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="230"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Рабочая директория расчётов" Style="{StaticResource FieldLabel}"/>
+                            <TextBox x:Name="VinaWorkingDirTB" Grid.Column="1" Style="{StaticResource InputBox}"/>
+                            <Button Grid.Column="2" Content="…" Style="{StaticResource BrowseBtn}"
+                                    Tag="VinaWorkingDirTB" Click="BrowseFolder_Click"/>
+                        </Grid>
+                    </StackPanel>
+                </Grid>
+            </ScrollViewer>
+        </Border>
+
+        <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button Content="Сохранить" Style="{StaticResource PrimaryButton}" IsDefault="True" Click="SaveBtn_Click"/>
+            <Button Content="Отмена" Style="{StaticResource SecondaryButton}" IsCancel="True" Click="CancelBtn_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>

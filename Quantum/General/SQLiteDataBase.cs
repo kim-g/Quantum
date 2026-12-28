@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Data;
 using System.Data.SQLite;
 using System.Drawing;
@@ -392,9 +392,13 @@ namespace Quantum
 
         public bool SetConfigValue(string name, string value)
         {
-            if (GetCount("config", $"`name`='{name}'") > 0)
-                return Execute($"UPDATE `config` SET `value`='{value}' WHERE `name`='{name}';");
-            return Execute($"INSERT INTO `config` (`name`, `value`) VALUES ('{name}','{value}');");
+            // Экранируем одинарные кавычки, чтобы пути и значения с апострофами
+            // не ломали SQL-запрос.
+            string SafeName = (name ?? "").Replace("'", "''");
+            string SafeValue = (value ?? "").Replace("'", "''");
+            if (GetCount("config", $"`name`='{SafeName}'") > 0)
+                return Execute($"UPDATE `config` SET `value`='{SafeValue}' WHERE `name`='{SafeName}';");
+            return Execute($"INSERT INTO `config` (`name`, `value`) VALUES ('{SafeName}','{SafeValue}');");
         }
 
         public bool SetConfigValue(string name, int value)

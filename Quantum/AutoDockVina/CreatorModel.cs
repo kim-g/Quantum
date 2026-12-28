@@ -1,4 +1,4 @@
-﻿using Quantum.General;
+using Quantum.General;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -245,7 +245,8 @@ namespace Quantum.AutoDockVina
                     File.Copy(ligand.FileName, Path.Combine(LigandDirectory, ligand.NamePDBQT), true);
                     continue;
                 }
-                OpenBabel.ConvertToPDBQT(ligand.FileName, Path.Combine(LigandDirectory, ligand.NamePDBQT));
+                string obabelPath = MainMenu.Config.GetConfigValue("obabel_path");
+                OpenBabel.ConvertToPDBQT(ligand.FileName, Path.Combine(LigandDirectory, ligand.NamePDBQT), obabelPath);
             }
             EnableGen = true;
             progress?.Report("Генерация остальных файлов");
@@ -719,4 +720,3 @@ namespace Quantum.AutoDockVina
         }
     }
 }
-

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Windows;
@@ -139,6 +139,7 @@ namespace Quantum
             CurrentJob.RAM = Convert.ToInt32(JobMemoryTB.Text);
             CurrentJob.Hessian = (long)((TitleCodePair)JobHesTB.SelectedItem).Value;
             CurrentJob.Charges = ChargesCB.IsChecked == true;
+            CurrentJob.Spins = SpinCB.IsChecked == true;
             CurrentJob.TDDFT = TDDFT_CB.IsChecked == true;
             CurrentJob.Solvent = (long)((TitleCodePair)JobSolutionTB.SelectedItem).Value;
             CurrentJob.Output = (long)((TitleCodePair)JobOutputTB.SelectedItem).Value;
@@ -181,6 +182,7 @@ namespace Quantum
                 JobMemoryTB.Text = "0";
                 JobHesTB.SelectedItem = null;
                 ChargesCB.IsChecked = false;
+                SpinCB.IsChecked = false;
                 TDDFT_CB.IsChecked = false;
                 JobSolutionTB.SelectedItem = null;
                 JobOutputTB.SelectedItem = null;
@@ -210,6 +212,7 @@ namespace Quantum
                 JobMemoryTB.Text = CurrentJob.RAM.ToString();
                 Set(JobHesTB,CurrentJob.Hessian);
                 ChargesCB.IsChecked = CurrentJob.Charges;
+                SpinCB.IsChecked = CurrentJob.Spins;
                 TDDFT_CB.IsChecked = CurrentJob.TDDFT;
                 Set(JobSolutionTB,CurrentJob.Solvent);
                 Set(JobOutputTB,CurrentJob.Output);

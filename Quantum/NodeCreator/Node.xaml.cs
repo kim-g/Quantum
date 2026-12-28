@@ -1,7 +1,8 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Data;
+using System.Globalization;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
@@ -23,7 +24,7 @@ namespace Quantum
         private bool hasparent = true;
         private bool haschildren = true;
         private Brush parentbrush = new SolidColorBrush(Colors.Red);
-        private Brush linebrush = new SolidColorBrush(Colors.Green);
+        private Brush linebrush = new SolidColorBrush(Color.FromRgb(0x7C, 0x8A, 0xA5));
         private Point StartDrag;
         private string NameText;
         private string InfoText;
@@ -118,12 +119,50 @@ namespace Quantum
             new GradientStop(Color.FromRgb(SelectedColor4,0x00,SelectedColor4), 1.0)
         }), 90);
 
-        private static Brush SelectedBorderBrush = new SolidColorBrush(Colors.DarkBlue);
+        private static readonly Brush SelectedBorderBrush = new SolidColorBrush(Colors.White);
+        private static readonly Brush NormalBorderBrush = new SolidColorBrush(Color.FromArgb(0x40, 0xFF, 0xFF, 0xFF));
 
-        private static Dictionary<NodeType, Brush> MainBrushes = new Dictionary<NodeType, Brush>()
-        { {NodeType.Optimization, OptimizationBrush}, {NodeType.End, StopBrush }, {NodeType.Comment, CommentBrush }, {NodeType.Run, RunBrush } , { NodeType.Input, InputBrush} };
-        private static Dictionary<NodeType, Brush> SelectedBrushes = new Dictionary<NodeType, Brush>()
-        { {NodeType.Optimization, OptimizationSelectedBrush}, {NodeType.End, StopSelectedBrush }, {NodeType.Comment, CommentSelectedBrush }, {NodeType.Run, RunSelectedBrush } , { NodeType.Input, InputBrush} };
+        // Современная плоская палитра карточек: тёмная основа, цветной акцент и бейдж типа.
+        private static readonly Dictionary<NodeType, Brush> MainBrushes = new Dictionary<NodeType, Brush>()
+        {
+            { NodeType.Input, new SolidColorBrush(Color.FromRgb(0x23, 0x3A, 0x63)) },
+            { NodeType.Optimization, new SolidColorBrush(Color.FromRgb(0x1B, 0x3B, 0x35)) },
+            { NodeType.End, new SolidColorBrush(Color.FromRgb(0x4A, 0x2B, 0x20)) },
+            { NodeType.Comment, new SolidColorBrush(Color.FromRgb(0x35, 0x2C, 0x55)) },
+            { NodeType.Run, new SolidColorBrush(Color.FromRgb(0x45, 0x24, 0x47)) }
+        };
+        private static readonly Dictionary<NodeType, Brush> SelectedBrushes = new Dictionary<NodeType, Brush>()
+        {
+            { NodeType.Input, new SolidColorBrush(Color.FromRgb(0x2F, 0x4E, 0x86)) },
+            { NodeType.Optimization, new SolidColorBrush(Color.FromRgb(0x25, 0x52, 0x47)) },
+            { NodeType.End, new SolidColorBrush(Color.FromRgb(0x5E, 0x36, 0x28)) },
+            { NodeType.Comment, new SolidColorBrush(Color.FromRgb(0x44, 0x38, 0x6E)) },
+            { NodeType.Run, new SolidColorBrush(Color.FromRgb(0x5A, 0x2F, 0x5C)) }
+        };
+        private static readonly Dictionary<NodeType, Brush> AccentBrushes = new Dictionary<NodeType, Brush>()
+        {
+            { NodeType.Input, new SolidColorBrush(Color.FromRgb(0x60, 0xA5, 0xFA)) },
+            { NodeType.Optimization, new SolidColorBrush(Color.FromRgb(0x34, 0xD3, 0x99)) },
+            { NodeType.End, new SolidColorBrush(Color.FromRgb(0xFB, 0x92, 0x3C)) },
+            { NodeType.Comment, new SolidColorBrush(Color.FromRgb(0xA7, 0x8B, 0xFA)) },
+            { NodeType.Run, new SolidColorBrush(Color.FromRgb(0xF4, 0x72, 0xB6)) }
+        };
+        private static readonly Dictionary<NodeType, Brush> BadgeBrushes = new Dictionary<NodeType, Brush>()
+        {
+            { NodeType.Input, new SolidColorBrush(Color.FromRgb(0x3B, 0x82, 0xF6)) },
+            { NodeType.Optimization, new SolidColorBrush(Color.FromRgb(0x10, 0xB9, 0x81)) },
+            { NodeType.End, new SolidColorBrush(Color.FromRgb(0xEA, 0x58, 0x0C)) },
+            { NodeType.Comment, new SolidColorBrush(Color.FromRgb(0x8B, 0x5C, 0xF6)) },
+            { NodeType.Run, new SolidColorBrush(Color.FromRgb(0xEC, 0x48, 0x99)) }
+        };
+        private static readonly Dictionary<NodeType, string> TypeNames = new Dictionary<NodeType, string>()
+        {
+            { NodeType.Input, "INPUT" },
+            { NodeType.Optimization, "РАСЧЁТ" },
+            { NodeType.End, "ФИНИШ" },
+            { NodeType.Comment, "КОММЕНТАРИЙ" },
+            { NodeType.Run, "ЗАПУСК" }
+        };
         #endregion
 
         #region Свойства
@@ -145,17 +184,27 @@ namespace Quantum
                 if (parent == null) ParentLine = null;
                 else
                 {
-                    ParentLine = new Line() { Stroke = linebrush, StrokeThickness = 1.5 };
+                    ParentLine = new Line()
+                    {
+                        Stroke = linebrush,
+                        StrokeThickness = 2,
+                        StrokeStartLineCap = PenLineCap.Round,
+                        StrokeEndLineCap = PenLineCap.Round
+                    };
+                    System.Windows.Controls.Panel.SetZIndex(ParentLine, 1);
                     ((Grid)this.Parent).Children.Add(ParentLine);
                     parent.ChildrenLines.Add(ParentLine);
                 }
 
                 parent?.ChildrenNodes.Add(this);
 
-                if (parent == null) 
-                    DB.Execute($"UPDATE `nodes` SET `parent`= 0 WHERE `id`={ID}");
-                else
-                    DB.Execute($"UPDATE `nodes` SET `parent`= {parent.ID} WHERE `id`={ID}");
+                if (DB != null)
+                {
+                    if (parent == null)
+                        DB.Execute($"UPDATE `nodes` SET `parent`= 0 WHERE `id`={ID}");
+                    else
+                        DB.Execute($"UPDATE `nodes` SET `parent`= {parent.ID} WHERE `id`={ID}");
+                }
 
                 ParentChanged?.Invoke(this, new EventArgs());
 
@@ -189,7 +238,7 @@ namespace Quantum
         public Point ParentPosition {
             get
             {
-                return new Point(Margin.Left + ParentRect.ActualWidth / 2, Margin.Top + ActualHeight / 2);
+                return GetPortPoint(ParentPort, true);
             }
         }
 
@@ -200,8 +249,30 @@ namespace Quantum
         {
             get
             {
-                return new Point(Margin.Left + ActualWidth - ParentRect.ActualWidth / 2, Margin.Top + ActualHeight / 2);
+                return GetPortPoint(ChildPort, false);
             }
+        }
+
+        /// <summary>
+        /// Координаты центра порта относительно панели узлов.
+        /// </summary>
+        private Point GetPortPoint(FrameworkElement port, bool isInput)
+        {
+            if (port != null && port.ActualWidth > 0 && Parent is UIElement panel)
+            {
+                try
+                {
+                    return port.TranslatePoint(
+                        new Point(port.ActualWidth / 2, port.ActualHeight / 2), panel);
+                }
+                catch { }
+            }
+
+            double x = isInput
+                ? Margin.Left + (port?.ActualWidth ?? 22) / 2
+                : Margin.Left + ActualWidth - (port?.ActualWidth ?? 22) / 2;
+            double y = Margin.Top + (ActualHeight > 0 ? ActualHeight / 2 : 30);
+            return new Point(x, y);
         }
 
         /// <summary>
@@ -213,7 +284,7 @@ namespace Quantum
             protected set
             {
                 hasparent = value;
-                ParentRect.Visibility = hasparent
+                ParentPort.Visibility = hasparent
                     ? Visibility.Visible
                     : Visibility.Collapsed;
             }
@@ -228,7 +299,7 @@ namespace Quantum
             protected set
             {
                 haschildren = value;
-                ChildrenRect.Visibility = haschildren
+                ChildPort.Visibility = haschildren
                     ? Visibility.Visible
                     : Visibility.Collapsed;
             }
@@ -243,8 +314,7 @@ namespace Quantum
             set
             {
                 NameText = value;
-                NameLabel.Content = Type == NodeType.Run ? "▶ " + NameText : NameText;
-                this.Height = RealHeight();
+                NameLabel.Text = NameText ?? "";
             }
         }
 
@@ -257,9 +327,10 @@ namespace Quantum
             set
             {
                 InfoText = value;
-                InfoBlock.Text = InfoText;
-                InfoBlock.Visibility = InfoText == "" ? Visibility.Collapsed : Visibility.Visible;
-                this.Height = RealHeight();
+                InfoBlock.Text = InfoText ?? "";
+                InfoBlock.Visibility = string.IsNullOrEmpty(InfoText)
+                    ? Visibility.Collapsed
+                    : Visibility.Visible;
             }
         }
 
@@ -280,28 +351,32 @@ namespace Quantum
                 switch(type)
                 {
                     case NodeType.Input:
-                        SetNode(false, true, 10, 80);
+                        SetNode(false, true, 10, 210);
                         ParentNode = null;
                         break;
                     case NodeType.Optimization:
-                        SetNode(true, true, 3, 150);
+                        SetNode(true, true, 3, 240);
                         break;
                     case NodeType.End:
-                        SetNode(true, false, 3, 150);
+                        SetNode(true, false, 3, 240);
                         foreach (Node N in ChildrenNodes.ToList())
                             N.ParentNode = null;
                         break;
                     case NodeType.Comment:
-                        SetNode(true, false, 3, 150);
+                        SetNode(true, false, 3, 230);
                         foreach (Node N in ChildrenNodes.ToList())
                             N.ParentNode = null;
                         break;
                     case NodeType.Run:
-                        SetNode(true, true, 10, 150);
+                        SetNode(true, true, 10, 230);
                         break;
                 }
 
-                FillRect.Fill = MainBrushes[Type];
+                FillRect.Background = selected ? SelectedBrushes[Type] : MainBrushes[Type];
+                FillRect.BorderBrush = selected ? SelectedBorderBrush : NormalBorderBrush;
+                AccentBar.Background = AccentBrushes[Type];
+                TypeBadge.Background = BadgeBrushes[Type];
+                TypeLabel.Text = TypeNames[Type];
             }
         }
 
@@ -330,15 +405,20 @@ namespace Quantum
             {
                 if (Type == NodeType.Optimization || Type == NodeType.End)
                 {
+                    if (value == null)
+                    {
+                        job = null;
+                        return;
+                    }
                     Type = value.Task == 1 ? NodeType.End : NodeType.Optimization;
 
                     job = value;
-                    if (job == null) return;
-                    _ = DB.Execute($"UPDATE `nodes` SET `job`= {job.ID} WHERE `id`={ID}");
+                    if (DB != null)
+                        _ = DB.Execute($"UPDATE `nodes` SET `job`= {job.ID} WHERE `id`={ID}");
 
                     Title = job.Name;
                     Info = job.ToString();
-                    this.Height = RealHeight();
+                    RefreshLayoutDeferred();
                 }
                 else
                     job = null;
@@ -354,8 +434,9 @@ namespace Quantum
             set
             {
                 selected = value;
-                FillRect.Fill = selected ? SelectedBrushes[Type] : MainBrushes[Type];
-                FillRect.Stroke = selected ? SelectedBorderBrush : null;
+                FillRect.Background = selected ? SelectedBrushes[Type] : MainBrushes[Type];
+                FillRect.BorderBrush = selected ? SelectedBorderBrush : NormalBorderBrush;
+                FillRect.BorderThickness = selected ? new Thickness(2) : new Thickness(1);
             }
         }
 
@@ -393,6 +474,7 @@ namespace Quantum
         public Node()
         {
             InitializeComponent();
+            System.Windows.Controls.Panel.SetZIndex(this, 2);
         }
 
         /// <summary>
@@ -434,7 +516,7 @@ namespace Quantum
         /// </summary>
         public void RePaint()
         {
-            if (ParentNode != null)
+            if (ParentNode != null && ParentLine != null)
             {
                 Point ParentPoint = ParentNode.ChildrenPosition;
                 Point MyPoint = ParentPosition;
@@ -445,7 +527,7 @@ namespace Quantum
             }
 
             Point MyChildrenPoint = ChildrenPosition;
-            for (int i = 0; i < ChildrenNodes.Count; i++)
+            for (int i = 0; i < ChildrenNodes.Count && i < ChildrenLines.Count; i++)
             {
                 Point ChildrenPoint = ChildrenNodes[i].ParentPosition;
                 ChildrenLines[i].X1 = MyChildrenPoint.X;
@@ -461,7 +543,7 @@ namespace Quantum
         public void StopDrag()
         {
             if (ID == 0) Save();
-            else DB.Execute($"UPDATE `nodes` SET `pos_x`={Margin.Left}, `pos_y`={Margin.Top} WHERE `id`={ID}");
+            else DB.Execute($"UPDATE `nodes` SET `pos_x`={FormatDouble(Margin.Left)}, `pos_y`={FormatDouble(Margin.Top)} WHERE `id`={ID}");
             Drag = false;
         }
 
@@ -498,24 +580,40 @@ namespace Quantum
             
             double X = Margin.Left + Delta.X;
             if (X < 0) X = 0;
-            if (X > ((FrameworkElement)Parent).ActualWidth - ActualWidth) X = ((FrameworkElement)Parent).ActualWidth - ActualWidth;
+            double maxX = Math.Max(0, ((FrameworkElement)Parent).ActualWidth - ActualWidth);
+            if (X > maxX) X = maxX;
             double Y = Margin.Top + Delta.Y;
             if (Y < 0) Y = 0;
-            if (Y > ((FrameworkElement)Parent).ActualHeight - ActualHeight) Y = ((FrameworkElement)Parent).ActualHeight - ActualHeight;
+            double maxY = Math.Max(0, ((FrameworkElement)Parent).ActualHeight - ActualHeight);
+            if (Y > maxY) Y = maxY;
             Margin = new Thickness(X, Y, 0, 0);
             RePaint();
         }
 
         /// <summary>
-        /// Определение высоты узла
+        /// Принудительно пересчитывает разметку и линии связей.
         /// </summary>
-        /// <returns></returns>
-        private double RealHeight()
+        public void RefreshLayout()
         {
-            double Res = Data.Margin.Top + Data.Margin.Bottom +
-                NameLabel.ActualHeight + NameLabel.Margin.Top + NameLabel.Margin.Bottom +
-                InfoBlock.ActualHeight + InfoLabel.Padding.Top + InfoLabel.Padding.Bottom;
-            return Res;
+            UpdateLayout();
+            RePaint();
+            ParentNode?.RePaint();
+        }
+
+        /// <summary>
+        /// Откладывает пересчёт разметки до завершения текущей операции,
+        /// чтобы карточка сразу отображалась целиком, а не пустой.
+        /// </summary>
+        private void RefreshLayoutDeferred()
+        {
+            if (!IsLoaded) return;
+            Dispatcher.BeginInvoke(new Action(RefreshLayout),
+                System.Windows.Threading.DispatcherPriority.Loaded);
+        }
+
+        private static string FormatDouble(double value)
+        {
+            return value.ToString(CultureInfo.InvariantCulture);
         }
 
         /// <summary>
@@ -525,19 +623,22 @@ namespace Quantum
         public bool Save()
         {
             int NType = (int)Type;
-            string Comment = InfoText;
-            long JobID = 0;
+            string SafeName = (NameText ?? "").Replace("'", "''");
+            string Comment = (InfoText ?? "").Replace("'", "''");
+            long JobID = Type == NodeType.Run
+                ? (ParallelRun == true ? 1 : 0)
+                : (NodeJob?.ID ?? 0);
             long Par = ParentNode == null ? 0 : ParentNode.ID;
             if (ID == 0)
             {
                 bool OK = DB.Execute($"INSERT INTO `nodes` (`type`, `name`, `parent`, `comment`, `job`, `pos_x`, `pos_y`)" +
-                    $"VALUES ({NType}, '{NameText}', {Par}, '{Comment}', {JobID}, {Margin.Left}, {Margin.Top});");
+                    $"VALUES ({NType}, '{SafeName}', {Par}, '{Comment}', {JobID}, {FormatDouble(Margin.Left)}, {FormatDouble(Margin.Top)});");
                 ID = DB.LastID;
                 return OK;
             }
 
-            return DB.Execute($"UPDATE `nodes` SET `type`={NType}, `name`='{NameText}', `parent`={Par}, " +
-                $"`comment`='{Comment}', `job`={JobID}, `pos_x`={Margin.Left}, `pos_y`={Margin.Top} WHERE `id`={ID}");
+            return DB.Execute($"UPDATE `nodes` SET `type`={NType}, `name`='{SafeName}', `parent`={Par}, " +
+                $"`comment`='{Comment}', `job`={JobID}, `pos_x`={FormatDouble(Margin.Left)}, `pos_y`={FormatDouble(Margin.Top)} WHERE `id`={ID}");
         }
 
         /// <summary>
@@ -602,8 +703,7 @@ namespace Quantum
         {
             HasParent = hasParent;
             HasChildren = hasChildren;
-            FillRect.RadiusX = Radius;
-            FillRect.RadiusY = Radius;
+            FillRect.CornerRadius = new CornerRadius(10);
             Width = width;
         }
 
@@ -642,9 +742,12 @@ namespace Quantum
                 return CurrentSygnal;
             }
 
-            if (Type != NodeType.Input) 
-                Console.WriteLine($"Добавление задания {NodeJob.Name} в список");
-            CurrentSygnal.Jobs.Add(NodeJob);
+            if (NodeJob != null)
+            {
+                if (Type != NodeType.Input)
+                    Console.WriteLine($"Добавление задания {NodeJob.Name} в список");
+                CurrentSygnal.Jobs.Add(NodeJob);
+            }
             foreach (Node N in ChildrenNodes.Where(x => x.Type != NodeType.Comment))
                 CurrentSygnal = N.SendSygnal(CurrentSygnal);
             return CurrentSygnal;
@@ -709,17 +812,21 @@ namespace Quantum
         /// <returns></returns>
         public Node Dublicate()
         {
-            Node NewNode = new Node();
-            NewNode.Save(DB);
+            Node NewNode = new Node()
+            {
+                DB = DB,
+                Type = Type,
+                Title = Title,
+                Info = Info,
+                Margin = new Thickness(Margin.Left, Margin.Top + (ActualHeight > 0 ? ActualHeight : 80) + 10, 0, 0),
+                HorizontalAlignment = HorizontalAlignment,
+                VerticalAlignment = VerticalAlignment
+            };
 
-            NewNode.NodeJob = NodeJob.Dublicate();
-            NewNode.Title = Title;
-            NewNode.DB = DB;
-            NewNode.Info = Info;
-            NewNode.Type = Type;
-            NewNode.Margin = new Thickness(Margin.Left, Margin.Top + Height + 10, Margin.Right, Margin.Bottom);
-            NewNode.HorizontalAlignment = HorizontalAlignment;
-            NewNode.VerticalAlignment = VerticalAlignment;
+            if (NodeJob != null)
+                NewNode.NodeJob = NodeJob.Dublicate();
+            if (Type == NodeType.Run)
+                NewNode.ParallelRun = ParallelRun;
             NewNode.Save();
 
             return NewNode;
@@ -754,7 +861,17 @@ namespace Quantum
 
         private void UserControl_Loaded(object sender, RoutedEventArgs e)
         {
-            Height = RealHeight();
+            RefreshLayout();
+        }
+
+        protected override void OnRenderSizeChanged(SizeChangedInfo sizeInfo)
+        {
+            base.OnRenderSizeChanged(sizeInfo);
+            if (IsLoaded)
+            {
+                RePaint();
+                ParentNode?.RePaint();
+            }
         }
 
         /// <summary>

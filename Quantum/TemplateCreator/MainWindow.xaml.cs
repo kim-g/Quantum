@@ -1,4 +1,4 @@
-﻿using Extentions;
+using Extentions;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -38,6 +38,7 @@ namespace Quantum
             BondLength.Text = Config.GetConfigValue("ConstBondLength");
             Charges.IsChecked = Config.GetConfigValueBool("Charges");
             Hessian.IsChecked = Config.GetConfigValueBool("numfreq");
+            ConstBond.IsChecked = Config.GetConfigValueBool("const_bond");
 
             if (!Directory.Exists("Templates"))
                 Directory.CreateDirectory("Templates");
@@ -333,12 +334,14 @@ namespace Quantum
         {
             if (ConstBondStack == null) return;
             ConstBondStack.Visibility = Visibility.Collapsed;
+            if (Config != null) Config.SetConfigValue("const_bond", false);
         }
 
         private void ConstBond_Checked(object sender, RoutedEventArgs e)
         {
             if (ConstBondStack == null) return;
             ConstBondStack.Visibility = Visibility.Visible;
+            if (Config != null) Config.SetConfigValue("const_bond", true);
         }
 
         private void Charges_Click(object sender, RoutedEventArgs e)

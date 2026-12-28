@@ -1,5 +1,6 @@
-﻿using System;
+using System;
 using System.Data;
+using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Forms;
@@ -31,6 +32,9 @@ namespace Quantum
                 SD.Filter = "Energy Diagram DataBase files (*.edb)|*.edb|All files (*.*)|*.*";
                 SD.CheckFileExists = false;
                 SD.OverwritePrompt = false;
+                string energyDir = MainMenu.Config?.GetConfigValue("energy_dir");
+                if (!string.IsNullOrWhiteSpace(energyDir) && Directory.Exists(energyDir))
+                    SD.InitialDirectory = energyDir;
 
                 if (SD.ShowDialog() == System.Windows.Forms.DialogResult.OK)
                     {
@@ -77,11 +81,25 @@ namespace Quantum
         {
             DB = EnergiesDB.Open(FileName);
 
+            int defaultFontSize = MainMenu.Config != null
+                ? MainMenu.Config.GetConfigValueInt("energy_fontsize")
+                : 0;
+            if (defaultFontSize < 10 || defaultFontSize > 40) defaultFontSize = 20;
+
             string FS = DB.LoadParameter("fontsize");
             if (FS == null)
-                DB.SaveParameter("fontsize", 20);
+            {
+                DB.SaveParameter("fontsize", defaultFontSize);
+                Energies.FontSize = defaultFontSize;
+            }
             else
-                Energies.FontSize = double.Parse(FS);
+            {
+                double parsed;
+                if (double.TryParse(FS, out parsed))
+                    Energies.FontSize = parsed;
+                else
+                    Energies.FontSize = defaultFontSize;
+            }
 
             FontSizeSlider.Value = Energies.FontSize;
 

@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
@@ -15,7 +15,14 @@ namespace Quantum
         private Node connectionChild = null;
         private Node mouseOn = null;
 
-        private Line ConnectionLine = new Line() { Stroke = new SolidColorBrush(Colors.Red), StrokeThickness = 1.5, Visibility = Visibility.Hidden };
+        private Line ConnectionLine = new Line()
+        {
+            Stroke = new SolidColorBrush(Color.FromRgb(0x25, 0x63, 0xEB)),
+            StrokeThickness = 2,
+            StrokeStartLineCap = PenLineCap.Round,
+            StrokeEndLineCap = PenLineCap.Round,
+            Visibility = Visibility.Hidden
+        };
         #endregion
 
         #region Свойства
@@ -101,8 +108,15 @@ namespace Quantum
         #region Конструктор
         public NodePanel()
         {
-            Background = new LinearGradientBrush(Color.FromRgb(0xEE, 0xEE, 0xEE), Color.FromRgb(0xC7, 0xC7, 0xC7), 90);
-            Children.Add(new Rectangle() { Stroke = new SolidColorBrush(Colors.DarkGray), StrokeThickness = 1 });
+            Background = new SolidColorBrush(Color.FromRgb(0xF4, 0xF6, 0xFA));
+            Rectangle border = new Rectangle()
+            {
+                Stroke = new SolidColorBrush(Color.FromRgb(0xE2, 0xE8, 0xF0)),
+                StrokeThickness = 1
+            };
+            Panel.SetZIndex(border, 0);
+            Children.Add(border);
+            Panel.SetZIndex(ConnectionLine, 10);
             Children.Add(ConnectionLine);
 
             MouseMove += NodePanel_MouseMove;

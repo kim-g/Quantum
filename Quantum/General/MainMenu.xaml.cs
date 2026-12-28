@@ -1,4 +1,4 @@
-﻿using System.Windows;
+using System.Windows;
 
 namespace Quantum
 {
@@ -10,7 +10,7 @@ namespace Quantum
         /// <summary>
         /// Версия программы
         /// </summary>
-        public static string ProgramVersion = "1.7.9";
+        public static string ProgramVersion = "1.8.0";
         /// <summary>
         /// База данных конфига
         /// </summary>
@@ -75,6 +75,14 @@ namespace Quantum
             AutoDockVina.AutoDockCreator autoDockCreator = new AutoDockVina.AutoDockCreator();
             autoDockCreator.Owner = this;
             autoDockCreator.ShowDialog();   
+        }
+
+        /// <summary>
+        /// Нажатие кнопки "Настройки"
+        /// </summary>
+        private void SettingsButton_Click(object sender, RoutedEventArgs e)
+        {
+            SettingsWindow.ShowModal(this, Config);
         }
 
         /// <summary>
