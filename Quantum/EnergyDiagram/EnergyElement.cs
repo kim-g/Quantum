@@ -1,26 +1,37 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System;
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
 namespace Quantum
 {
-    public class EnergyElement
+    /// <summary>
+    /// Молекула на диаграмме энергий: уровни HOMO/LUMO, изображения орбиталей
+    /// и служебные флаги отображения.
+    /// </summary>
+    public class EnergyElement : INotifyPropertyChanged
     {
         #region Внутренние переменные
-        string name;
+        string name = "";
         EnergyLevel homo = new EnergyLevel();
         EnergyLevel lumo = new EnergyLevel();
         bool modifyed = false;
+        bool hidden = false;
+        bool selected = false;
         private long iD = 0;
         #endregion
 
+        public event PropertyChangedEventHandler PropertyChanged;
+
+        private void OnPropertyChanged([CallerMemberName] string propertyName = null)
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        }
+
         #region Свойства
-        public long ID 
-        { 
+        public long ID
+        {
             get => iD;
             set
             {
@@ -32,23 +43,25 @@ namespace Quantum
         /// <summary>
         /// Название элемента
         /// </summary>
-        public string Name 
-        { 
+        public string Name
+        {
             get => name;
             set
             {
+                if (name == value) return;
                 name = value;
                 modifyed = true;
+                OnPropertyChanged();
             }
         }
 
         /// <summary>
-        /// Highest Occupied Molecule Orbital
+        /// Highest Occupied Molecular Orbital
         /// </summary>
         public EnergyLevel HOMO { get => homo; set => homo = value; }
 
         /// <summary>
-        /// Lowest Unoccupied Molecule Orbital
+        /// Lowest Unoccupied Molecular Orbital
         /// </summary>
         public EnergyLevel LUMO { get => lumo; set => lumo = value; }
 
@@ -57,12 +70,51 @@ namespace Quantum
         /// </summary>
         public double Gap { get => LUMO.Energy - HOMO.Energy; }
 
+        /// <summary>
+        /// Подпись щели для списка молекул.
+        /// </summary>
+        public string GapText => $"ΔE = {Gap:F4} эВ";
+
         public string GapString(byte Decimal)
         {
             return Gap.ToString($"F{Decimal}");
         }
 
-        public bool Modifyed 
+        /// <summary>
+        /// Скрыта ли молекула на диаграмме (при этом она остаётся в файле).
+        /// </summary>
+        public bool Hidden
+        {
+            get => hidden;
+            set
+            {
+                if (hidden == value) return;
+                hidden = value;
+                modifyed = true;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(Visible));
+            }
+        }
+
+        /// <summary>
+        /// Удобный для привязки признак видимости молекулы.
+        /// </summary>
+        public bool Visible
+        {
+            get => !hidden;
+            set => Hidden = !value;
+        }
+
+        /// <summary>
+        /// Выделена ли молекула на диаграмме (не сохраняется в файл).
+        /// </summary>
+        public bool Selected
+        {
+            get => selected;
+            set => selected = value;
+        }
+
+        public bool Modifyed
         {
             get => modifyed || HOMO.Modifyed || LUMO.Modifyed;
         }
@@ -74,6 +126,12 @@ namespace Quantum
             modifyed = false;
             HOMO.Modifyed = false;
             LUMO.Modifyed = false;
+        }
+
+        public void NotifyGapChanged()
+        {
+            OnPropertyChanged(nameof(Gap));
+            OnPropertyChanged(nameof(GapText));
         }
     }
 
@@ -111,8 +169,8 @@ namespace Quantum
             return Energy.ToString($"F{Decimal}");
         }
 
-        public ImageSource Picture 
-        { 
+        public ImageSource Picture
+        {
             get => picture;
             set
             {

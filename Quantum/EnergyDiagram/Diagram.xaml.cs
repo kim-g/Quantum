@@ -1,19 +1,13 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.IO;
 using System.Linq;
-using System.Printing;
 using System.Text;
-using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
 
 namespace Quantum
 {
@@ -25,7 +19,6 @@ namespace Quantum
         protected Brush diagrambackground;
         protected Brush legendbackground;
         protected ObservableCollection<EnergyElement> source = new ObservableCollection<EnergyElement>();
-        protected int SourceElementsOld = 0;
         protected List<MoleculeElement> Elements = new List<MoleculeElement>();
         protected double MinEnergy = -1;
         protected double MaxEnergy = 0;
@@ -33,6 +26,21 @@ namespace Quantum
 
         public delegate void UpdateEvent(object sender);
         public event UpdateEvent Updated;
+
+        /// <summary>
+        /// Событие после редактирования молекулы (для сохранения в файл).
+        /// </summary>
+        public event Action<EnergyElement> MoleculeEdited;
+
+        /// <summary>
+        /// Событие после изменения видимости молекулы.
+        /// </summary>
+        public event Action<EnergyElement> MoleculeVisibilityChanged;
+
+        /// <summary>
+        /// Запрос на удаление молекулы (с подтверждением обрабатывает окно диаграммы).
+        /// </summary>
+        public event Action<EnergyElement> MoleculeDeleteRequested;
 
         /// <summary>
         /// Цвет фона основного пространства диаграммы
@@ -43,7 +51,7 @@ namespace Quantum
             set
             {
                 diagrambackground = value;
-                Field.Background = diagrambackground;
+                Field.Background = diagrambackground ?? Brushes.White;
             }
         }
 
@@ -68,7 +76,11 @@ namespace Quantum
             get => source;
             set
             {
-                source = value;
+                if (source != null)
+                    source.CollectionChanged -= Source_CollectionChanged;
+                source = value ?? new ObservableCollection<EnergyElement>();
+                source.CollectionChanged += Source_CollectionChanged;
+                Update();
             }
         }
 
@@ -82,86 +94,95 @@ namespace Quantum
             }
         }
 
+        /// <summary>
+        /// Выделенные молекулы на диаграмме.
+        /// </summary>
+        public List<EnergyElement> SelectedElements
+        {
+            get => Source.Where(x => x != null && x.Selected).ToList();
+        }
+
         public Diagram()
         {
             InitializeComponent();
             source.CollectionChanged += Source_CollectionChanged;
         }
 
-        private void Source_CollectionChanged(object sender, 
+        private void Source_CollectionChanged(object sender,
             System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
         {
             Update();
         }
 
         /// <summary>
-        /// Обновляет диаграмму
+        /// Обновляет диаграмму. Скрытые молекулы в отрисовке не участвуют,
+        /// но остаются в коллекции Source и сохраняются в файле.
         /// </summary>
         public void Update()
         {
-            int Diff = Source.Count - SourceElementsOld;
-            if (Diff > 0)
-            {
-                for (int i = 0; i < Diff; i++)
-                {
-                    MoleculeElement ME = new MoleculeElement();
-                    ME.MouseDoubleClick += OnDblClick;
-                    ME.MouseLeftButtonDown += ME_MouseLeftButtonDown;
-                    Field.Children.Add(ME);
-                    Elements.Add(ME);
-                }
-            }
-            if (Diff < 0)
-            {
-                for (int i = 0; i > Diff; i--)
-                {
-                    MoleculeElement ME = Elements[Elements.Count - 1];
-                    Field.Children.Remove(ME);
-                    Elements.Remove(ME);
-                }
-            }
-            SourceElementsOld = Source.Count;
+            if (Field == null) return;
 
-            SetMinMax();
-            int N = 0;
-            foreach (EnergyElement EE in Source)
-            {
-                Elements[N].Source = EE;
-                Elements[N].Min = MinEnergy;
-                Elements[N].Max = MaxEnergy;
-                Elements[N].FontSize = FontSize;
-                Elements[N].Update();
+            Field.Children.Clear();
+            Elements.Clear();
 
-                N++;
+            List<EnergyElement> visible = Source.Where(x => x != null && !x.Hidden).ToList();
+            SetMinMax(visible);
+
+            foreach (EnergyElement EE in visible)
+            {
+                MoleculeElement ME = new MoleculeElement();
+                ME.MouseDoubleClick += OnDblClick;
+                ME.MouseLeftButtonDown += ME_MouseLeftButtonDown;
+                ME.EditRequested += (s, e) => EditMolecule(ME);
+                ME.VisibilityRequested += (s, e) => ToggleMoleculeVisibility(ME);
+                ME.DeleteRequested += (s, e) => MoleculeDeleteRequested?.Invoke(ME.Source);
+
+                Field.Children.Add(ME);
+                Elements.Add(ME);
+
+                ME.Source = EE;
+                ME.Min = MinEnergy;
+                ME.Max = MaxEnergy;
+                ME.FontSize = FontSize;
+                ME.Selected = EE.Selected;
+                ME.Update();
             }
+
+            Field.UpdateLayout();
+            foreach (MoleculeElement ME in Elements)
+                ME.Update();
 
             Updated?.Invoke(this);
         }
 
         private void ME_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
-            MoleculeElement ME = (MoleculeElement)sender;
+            if (e.ClickCount != 1) return;
+            MoleculeElement ME = sender as MoleculeElement;
+            if (ME == null) return;
             ME.Selected = !ME.Selected;
         }
 
         /// <summary>
-        /// Определение минимального и минимального значения энергии в массиве
+        /// Определение минимального и максимального значения энергии среди видимых молекул.
         /// </summary>
-        protected void SetMinMax()
+        protected void SetMinMax(List<EnergyElement> visible)
         {
-            if (Source.Count == 0) return;
-            MinEnergy = Source[0].HOMO.Energy;
-            MaxEnergy = Source[0].LUMO.Energy;
-
-            foreach (EnergyElement EE in Source)
+            if (visible == null || visible.Count == 0)
             {
-                if (EE.HOMO.Energy < MinEnergy) MinEnergy = EE.HOMO.Energy;
-                if (EE.LUMO.Energy > MaxEnergy) MaxEnergy = EE.LUMO.Energy;
+                MinEnergy = -1;
+                MaxEnergy = 1;
+                return;
             }
+
+            MinEnergy = visible.Min(EE => Math.Min(EE.HOMO.Energy, EE.LUMO.Energy));
+            MaxEnergy = visible.Max(EE => Math.Max(EE.HOMO.Energy, EE.LUMO.Energy));
+            if (MaxEnergy - MinEnergy < 1e-6)
+                MaxEnergy = MinEnergy + 1;
         }
 
         /// <summary>
-        /// Копирует готовую таблицу в буфер обмена
+        /// Копирует готовую диаграмму в буфер обмена как изображение.
         /// </summary>
         public void CopyBitmapImageToClipboard()
         {
@@ -169,38 +190,63 @@ namespace Quantum
         }
 
         /// <summary>
-        /// Печать диаграммы
+        /// Экспорт диаграммы в векторный файл SVG.
+        /// </summary>
+        public void ExportSvg(string fileName)
+        {
+            if (string.IsNullOrWhiteSpace(fileName)) return;
+            UpdateLayout();
+            Field.UpdateLayout();
+            string svg = DiagramSvgExporter.Export(Field);
+            File.WriteAllText(fileName, svg, new UTF8Encoding(false));
+        }
+
+        /// <summary>
+        /// Печать диаграммы с вписыванием в страницу.
         /// </summary>
         public void Print(Window Owner)
         {
-            /*PrintDialog printDlg = new PrintDialog();
-            printDlg.PrintTicket.PageMediaSize
-                    = new PageMediaSize(Field.ActualWidth, Field.ActualHeight);
-            PrintTicket prntkt = printDlg.PrintTicket;
-            prntkt.PageMediaSize = new PageMediaSize(Field.ActualWidth, Field.ActualHeight);
-            prntkt.PageOrientation = PageOrientation.Landscape;
-            if (/*printDlg.ShowDialog() == true)*/
-            /*{
-                prntkt = printDlg.PrintTicket;
-                prntkt.PageMediaSize = new PageMediaSize(PageMediaSizeName.ISOA0);
-                prntkt.PageOrientation = PageOrientation.Landscape;
-                printDlg.PrintTicket = prntkt;
-                printDlg.PrintVisual(Field, "Диаграмма энергий.");
-                //PrintHelper.ShowPrintPreview(PrintHelper.GetFixedDocument(Field, printDlg));
-            }*/
+            PrintDialog printDlg = new PrintDialog();
+            if (printDlg.ShowDialog() != true) return;
 
-                WPF_to_WMF_Converter.SaveUIElementToXAML(Field);
+            double pageWidth = printDlg.PrintableAreaWidth;
+            double pageHeight = printDlg.PrintableAreaHeight;
+            double contentWidth = Math.Max(Field.ActualWidth, 1);
+            double contentHeight = Math.Max(Field.ActualHeight, 1);
+            double scale = Math.Min(pageWidth / contentWidth, pageHeight / contentHeight);
+            if (double.IsNaN(scale) || double.IsInfinity(scale) || scale <= 0) scale = 1;
+
+            DrawingVisual visual = new DrawingVisual();
+            using (DrawingContext dc = visual.RenderOpen())
+            {
+                dc.DrawRectangle(Brushes.White, null, new Rect(0, 0, pageWidth, pageHeight));
+                VisualBrush vb = new VisualBrush(Field) { Stretch = Stretch.Uniform };
+                dc.DrawRectangle(vb, null, new Rect(0, 0, contentWidth * scale, contentHeight * scale));
+            }
+            printDlg.PrintVisual(visual, "Диаграмма энергий");
         }
 
-        private void OnDblClick(object sender, MouseEventArgs e)
+        private void OnDblClick(object sender, MouseButtonEventArgs e)
         {
             if (e.LeftButton == MouseButtonState.Pressed)
-            {
-                MoleculeElement ME = (MoleculeElement)sender;
-                ME.Source = MoleculeEdit.Edit(ME.Source);
-                Update();
-            }
+                EditMolecule(sender as MoleculeElement);
         }
 
+        private void EditMolecule(MoleculeElement ME)
+        {
+            if (ME == null || ME.Source == null) return;
+            EnergyElement edited = MoleculeEdit.Edit(ME.Source);
+            if (edited == null) return;
+            Update();
+            MoleculeEdited?.Invoke(edited);
+        }
+
+        private void ToggleMoleculeVisibility(MoleculeElement ME)
+        {
+            if (ME == null || ME.Source == null) return;
+            ME.Source.Hidden = !ME.Source.Hidden;
+            Update();
+            MoleculeVisibilityChanged?.Invoke(ME.Source);
+        }
     }
 }

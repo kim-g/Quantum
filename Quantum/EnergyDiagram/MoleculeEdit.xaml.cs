@@ -1,16 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System;
+using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using System.Windows.Shapes;
 
 namespace Quantum
 {
@@ -19,106 +13,150 @@ namespace Quantum
     /// </summary>
     public partial class MoleculeEdit : Window
     {
-        private bool OK = false;
-        
+        private double homoEnergy;
+        private double lumoEnergy;
+
         public MoleculeEdit()
         {
             InitializeComponent();
         }
 
-        private void LUMO_Img_MouseUp(object sender, MouseButtonEventArgs e)
+        private void HOMO_Img_MouseUp(object sender, RoutedEventArgs e)
         {
-            LUMO_Img.Source = SwapClipboardImage();
+            PasteImage(HOMO_Img, HOMO_Placeholder, "HOMO");
         }
 
-        private void HOMO_Img_MouseUp(object sender, MouseButtonEventArgs e)
+        private void LUMO_Img_MouseUp(object sender, RoutedEventArgs e)
         {
-            HOMO_Img.Source = SwapClipboardImage();
+            PasteImage(LUMO_Img, LUMO_Placeholder, "LUMO");
+        }
+
+        /// <summary>
+        /// Вставляет изображение из буфера обмена. При отсутствии изображения
+        /// текущее изображение (или пустая заглушка) не изменяются.
+        /// </summary>
+        private void PasteImage(Image target, TextBlock placeholder, string levelName)
+        {
+            if (ClipboardImageHelper.TryGetImage(out BitmapSource image, out string error))
+            {
+                target.Source = image;
+                if (placeholder != null)
+                    placeholder.Visibility = Visibility.Collapsed;
+                SetStatus($"Изображение {levelName} вставлено из буфера обмена.", false);
+            }
+            else
+            {
+                SetStatus(error ?? "В буфере обмена нет изображения.", true);
+            }
+        }
+
+        private void SetStatus(string text, bool isError)
+        {
+            StatusLabel.Text = text ?? "";
+            StatusLabel.Foreground = isError ? Brushes.Firebrick : Brushes.SeaGreen;
         }
 
         /// <summary>
         /// Добавление нового элемента
         /// </summary>
-        /// <returns></returns>
         public static EnergyElement Add()
         {
             MoleculeEdit ME = new MoleculeEdit();
-            ME.ShowDialog();
-
-            if (ME.OK)
-            {
-                char Separatop = System.Globalization.CultureInfo.CurrentCulture.NumberFormat.NumberDecimalSeparator[0];
-
-                EnergyElement EE = new EnergyElement();
-                EE.Name = ME.MolNameTB.Text;
-                EE.HOMO.Picture = ME.HOMO_Img.Source;
-                EE.LUMO.Picture = ME.LUMO_Img.Source;
-                EE.HOMO.Energy = Convert.ToDouble(ME.HOMO_Value.Text.Replace('.', Separatop).Replace(',', Separatop));
-                EE.LUMO.Energy = Convert.ToDouble(ME.LUMO_Value.Text.Replace('.', Separatop).Replace(',', Separatop));
-
-                return EE;
-            }
+            ME.Title = "Добавить молекулу";
+            ME.TitleText.Text = "Новая молекула";
+            ME.SaveBtn.Content = "Добавить";
+            if (ME.ShowDialog() == true)
+                return ME.BuildElement(null);
             return null;
         }
 
+        /// <summary>
+        /// Редактирование существующего элемента. Возвращает null при отмене.
+        /// </summary>
         public static EnergyElement Edit(EnergyElement EE)
         {
+            if (EE == null) return null;
             MoleculeEdit ME = new MoleculeEdit();
-            ME.MolNameTB.Text = EE.Name;
+            ME.Title = "Редактировать молекулу";
+            ME.TitleText.Text = "Редактирование молекулы";
+            ME.SaveBtn.Content = "Сохранить";
+            ME.MolNameTB.Text = EE.Name ?? "";
+            ME.HOMO_Value.Text = EE.HOMO.Energy.ToString("0.####", CultureInfo.CurrentCulture);
+            ME.LUMO_Value.Text = EE.LUMO.Energy.ToString("0.####", CultureInfo.CurrentCulture);
             ME.HOMO_Img.Source = EE.HOMO.Picture;
             ME.LUMO_Img.Source = EE.LUMO.Picture;
-            ME.HOMO_Value.Text = EE.HOMO.Energy.ToString();
-            ME.LUMO_Value.Text = EE.LUMO.Energy.ToString();
-            ME.ShowDialog();
+            ME.HOMO_Placeholder.Visibility = HasPicture(EE.HOMO.Picture) ? Visibility.Collapsed : Visibility.Visible;
+            ME.LUMO_Placeholder.Visibility = HasPicture(EE.LUMO.Picture) ? Visibility.Collapsed : Visibility.Visible;
 
-            if (ME.OK)
-            {
-                char Separatop = System.Globalization.CultureInfo.CurrentCulture.NumberFormat.NumberDecimalSeparator[0];
+            if (ME.ShowDialog() == true)
+                return ME.BuildElement(EE);
+            return null;
+        }
 
-                EE.Name = ME.MolNameTB.Text;
-                EE.HOMO.Picture = ME.HOMO_Img.Source;
-                EE.LUMO.Picture = ME.LUMO_Img.Source;
-                EE.HOMO.Energy = Convert.ToDouble(ME.HOMO_Value.Text.Replace('.', Separatop).Replace(',', Separatop));
-                EE.LUMO.Energy = Convert.ToDouble(ME.LUMO_Value.Text.Replace('.', Separatop).Replace(',', Separatop));
+        private static bool HasPicture(ImageSource source)
+        {
+            BitmapSource bitmap = source as BitmapSource;
+            return bitmap != null && bitmap.PixelWidth > 0 && bitmap.PixelHeight > 0;
+        }
 
-                return EE;
-            }
+        private EnergyElement BuildElement(EnergyElement target)
+        {
+            EnergyElement EE = target ?? new EnergyElement();
+            EE.Name = MolNameTB.Text.Trim();
+            EE.HOMO.Picture = HOMO_Img.Source;
+            EE.LUMO.Picture = LUMO_Img.Source;
+            EE.HOMO.Energy = homoEnergy;
+            EE.LUMO.Energy = lumoEnergy;
             return EE;
+        }
+
+        private static bool TryParseEnergy(string text, out double value)
+        {
+            value = 0;
+            if (string.IsNullOrWhiteSpace(text)) return false;
+            string trimmed = text.Trim();
+            string normalized = trimmed.Replace(',', '.');
+            if (double.TryParse(normalized, NumberStyles.Float, CultureInfo.InvariantCulture, out value))
+                return true;
+            return double.TryParse(trimmed, NumberStyles.Float, CultureInfo.CurrentCulture, out value);
         }
 
         private void Button_Click(object sender, RoutedEventArgs e)
         {
-            OK = true;
+            if (string.IsNullOrWhiteSpace(MolNameTB.Text))
+            {
+                SetStatus("Введите шифр молекулы.", true);
+                MolNameTB.Focus();
+                return;
+            }
+            if (!HasPicture(HOMO_Img.Source) || !HasPicture(LUMO_Img.Source))
+            {
+                SetStatus("Вставьте изображения HOMO и LUMO из буфера обмена.", true);
+                return;
+            }
+            if (!TryParseEnergy(HOMO_Value.Text, out homoEnergy))
+            {
+                SetStatus("Введите корректное значение энергии HOMO.", true);
+                HOMO_Value.Focus();
+                HOMO_Value.SelectAll();
+                return;
+            }
+            if (!TryParseEnergy(LUMO_Value.Text, out lumoEnergy))
+            {
+                SetStatus("Введите корректное значение энергии LUMO.", true);
+                LUMO_Value.Focus();
+                LUMO_Value.SelectAll();
+                return;
+            }
+
+            DialogResult = true;
             Close();
         }
 
         private void Button_Click_1(object sender, RoutedEventArgs e)
         {
+            DialogResult = false;
             Close();
-        }
-
-        /// <summary>
-        /// Получить изображение из буфера обмена
-        /// </summary>
-        /// <returns></returns>
-        public BitmapSource SwapClipboardImage()
-        {
-            BitmapSource returnImage = null;
-
-            if (Clipboard.ContainsImage())
-            {
-                System.Windows.Forms.IDataObject clipboardData = System.Windows.Forms.Clipboard.GetDataObject();
-                if (clipboardData != null)
-                {
-                    if (clipboardData.GetDataPresent(System.Windows.Forms.DataFormats.Bitmap))
-                    {
-                        System.Drawing.Bitmap bitmap = (System.Drawing.Bitmap)clipboardData.GetData(System.Windows.Forms.DataFormats.Bitmap);
-                        returnImage = System.Windows.Interop.Imaging.CreateBitmapSourceFromHBitmap(bitmap.GetHbitmap(), IntPtr.Zero, Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions());
-                        Console.WriteLine("Clipboard copied to UIElement");
-                    }
-                }
-            }
-            return returnImage;
         }
     }
 }

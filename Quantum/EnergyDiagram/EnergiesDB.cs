@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.SQLite;
@@ -14,7 +14,7 @@ namespace Quantum
 {
     public class EnergiesDB : SQLiteDataBase
     {
-        const string ElementsTable = "CREATE TABLE \"elements\" (\"id\"	INTEGER NOT NULL, \"name\"	TEXT, \"homo\"	INTEGER, \"lumo\"	INTEGER, \"order\"	INTEGER, PRIMARY KEY(\"id\" AUTOINCREMENT)); ";
+        const string ElementsTable = "CREATE TABLE \"elements\" (\"id\"	INTEGER NOT NULL, \"name\"	TEXT, \"homo\"	INTEGER, \"lumo\"	INTEGER, \"order\"	INTEGER, \"hidden\" INTEGER DEFAULT 0, PRIMARY KEY(\"id\" AUTOINCREMENT)); ";
         const string MOTable = "CREATE TABLE \"mo\" (\"id\"	INTEGER NOT NULL, \"energy\"	REAL, \"image\"	BLOB, PRIMARY KEY(\"id\" AUTOINCREMENT)); ";
         const string ParamsTable = @"CREATE TABLE IF NOT EXISTS 'config' ('name' TEXT UNIQUE, 'value' TEXT, PRIMARY KEY('name')); ";
 
@@ -37,6 +37,7 @@ namespace Quantum
                     if (NewConf.OpenDB())
                     {
                         NewConf.Execute(ParamsTable);
+                        NewConf.EnsureSchema();
                         return NewConf;
                     }
                     else
@@ -47,7 +48,10 @@ namespace Quantum
                     EnergiesDB NewConf = new EnergiesDB(FileName);
 
                     if (NewConf.CreateDB(ElementsTable + MOTable + ParamsTable))
+                    {
+                        NewConf.EnsureSchema();
                         return NewConf;
+                    }
                     else
                         return null;
                 }
@@ -55,6 +59,18 @@ namespace Quantum
             catch
             {
                 return null;
+            }
+        }
+
+        /// <summary>
+        /// Добавляет новые столбцы в файлы диаграмм, созданные предыдущими версиями.
+        /// </summary>
+        private void EnsureSchema()
+        {
+            if (!ColumnExists("elements", "hidden"))
+            {
+                Execute(@"ALTER TABLE ""elements"" ADD COLUMN ""hidden"" INTEGER DEFAULT 0;");
+                Execute(@"UPDATE ""elements"" SET ""hidden""=0 WHERE ""hidden"" IS NULL;");
             }
         }
 
@@ -100,13 +116,34 @@ namespace Quantum
             if (EE.LUMO.Modifyed) SaveMO(EE.LUMO);
 
             string TextQuery = "";
+            string SafeName = (EE.Name ?? "").Replace("'", "''");
+            int Hidden = EE.Hidden ? 1 : 0;
+            bool OK;
             if (EE.ID > 0)
-                TextQuery = $"UPDATE `elements` SET `name`='{EE.Name}', `homo`={EE.HOMO.ID}, `lumo`={EE.LUMO.ID} WHERE `id`={EE.ID};";
+                TextQuery = $"UPDATE `elements` SET `name`='{SafeName}', `homo`={EE.HOMO.ID}, `lumo`={EE.LUMO.ID}, `hidden`={Hidden} WHERE `id`={EE.ID};";
             else
-                TextQuery = $"INSERT INTO `elements` (`name`, `homo`, `lumo`) VALUES ('{EE.Name}', {EE.HOMO.ID}, {EE.LUMO.ID});";
+                TextQuery = $"INSERT INTO `elements` (`name`, `homo`, `lumo`, `hidden`) VALUES ('{SafeName}', {EE.HOMO.ID}, {EE.LUMO.ID}, {Hidden});";
 
-            if (Execute(TextQuery))
+            OK = Execute(TextQuery);
+            if (OK)
+            {
                 EE.ID = EE.ID > 0 ? EE.ID : LastID;
+                EE.Stable();
+            }
+        }
+
+        /// <summary>
+        /// Удаляет молекулу и связанные с ней изображения орбиталей из файла диаграммы.
+        /// </summary>
+        public void DeleteMolecule(EnergyElement EE)
+        {
+            if (EE == null) return;
+            if (EE.ID > 0)
+                Execute($"DELETE FROM `elements` WHERE `id`={EE.ID};");
+            if (EE.HOMO != null && EE.HOMO.ID > 0)
+                Execute($"DELETE FROM `mo` WHERE `id`={EE.HOMO.ID};");
+            if (EE.LUMO != null && EE.LUMO.ID > 0)
+                Execute($"DELETE FROM `mo` WHERE `id`={EE.LUMO.ID};");
         }
 
 
@@ -151,7 +188,8 @@ namespace Quantum
                 EE = new EnergyElement()
                 {
                     ID = ID,
-                    Name = dt.Rows[0]["name"].ToString()
+                    Name = dt.Rows[0]["name"].ToString(),
+                    Hidden = dt.Rows[0]["hidden"] != DBNull.Value && Convert.ToInt64(dt.Rows[0]["hidden"]) == 1
                 };
 
                 EE.HOMO = LoadMO(Convert.ToInt64(dt.Rows[0]["homo"]));

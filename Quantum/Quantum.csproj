@@ -150,6 +150,8 @@
     <Compile Include="EnergyDiagram\Diagram.xaml.cs">
       <DependentUpon>Diagram.xaml</DependentUpon>
     </Compile>
+    <Compile Include="EnergyDiagram\DiagramSvgExporter.cs" />
+    <Compile Include="EnergyDiagram\ClipboardImageHelper.cs" />
     <Compile Include="EnergyDiagram\EnergiesDB.cs" />
     <Compile Include="EnergyDiagram\EnergyElement.cs" />
     <Compile Include="EnergyDiagram\Energy_Diagram.xaml.cs">

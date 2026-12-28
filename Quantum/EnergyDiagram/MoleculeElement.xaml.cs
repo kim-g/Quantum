@@ -1,18 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
-using WpfAnimatedGif;
 
 namespace Quantum
 {
@@ -24,10 +14,24 @@ namespace Quantum
         public MoleculeElement()
         {
             InitializeComponent();
-            AvailableHeight = ActualHeight - 450;
             SizeChanged += MoleculeElement_SizeChanged;
             Update();
         }
+
+        /// <summary>
+        /// Запрос на редактирование молекулы.
+        /// </summary>
+        public event EventHandler EditRequested;
+
+        /// <summary>
+        /// Запрос на скрытие/показ молекулы.
+        /// </summary>
+        public event EventHandler VisibilityRequested;
+
+        /// <summary>
+        /// Запрос на удаление молекулы.
+        /// </summary>
+        public event EventHandler DeleteRequested;
 
         private void MoleculeElement_SizeChanged(object sender, SizeChangedEventArgs e)
         {
@@ -51,8 +55,13 @@ namespace Quantum
             set
             {
                 source = value;
-                HOMO_Image.Source = source.HOMO.Picture;
-                LUMO_Image.Source = source.LUMO.Picture;
+                if (source != null)
+                {
+                    HOMO_Image.Source = source.HOMO.Picture;
+                    LUMO_Image.Source = source.LUMO.Picture;
+                    selected = source.Selected;
+                }
+                SelectedRect.Visibility = selected ? Visibility.Visible : Visibility.Hidden;
                 Update();
             }
         }
@@ -99,11 +108,11 @@ namespace Quantum
             set
             {
                 selected = value;
+                if (source != null)
+                    source.Selected = selected;
                 SelectedRect.Visibility = selected ? Visibility.Visible : Visibility.Hidden;
             }
         }
-
-        
 
         /// <summary>
         /// Обновить график
@@ -114,11 +123,13 @@ namespace Quantum
             if (ActualHeight == 0) return;
             if (ActualWidth == 0) return;
 
-            AvailableHeight = ActualHeight - ImageText * 2 - 
+            AvailableHeight = Math.Max(10, ActualHeight - ImageText * 2 -
                 HOMO_Label.ActualHeight - LUMO_Label.ActualHeight -
-                Name_Label.ActualHeight - 20;
+                Name_Label.ActualHeight - 20);
             double Delta = Max - Min;
+            if (Math.Abs(Delta) < 1e-9) Delta = 1;
             Scale = Delta / AvailableHeight;
+            if (Math.Abs(Scale) < 1e-12) Scale = 1;
 
             HOMO_Line.X1 = ActualWidth / 4;
             HOMO_Line.X2 = HOMO_Line.X1 * 3;
@@ -134,15 +145,12 @@ namespace Quantum
             LUMO_Line.Y1 = (Max - Source.LUMO.Energy) / Scale + ImageText + LUMO_Label.ActualHeight;
             LUMO_Line.Y2 = LUMO_Line.Y1;
 
-            
             HOMO_Label.Margin = new Thickness(0, HOMO_Line.Y1, 0, 0);
             LUMO_Label.Margin = new Thickness(0, LUMO_Line.Y1 - LUMO_Label.ActualHeight, 0, 0);
             Delta_Label.Content = Source.GapString(4);
             Delta_Label.FontSize = FontSize * 1.25;
-            Delta_Label.Margin = new Thickness(HOMO_Line.X1 + ActualWidth / 10, 
-                (HOMO_Line.Y1 - LUMO_Line.Y1 - Delta_Label.ActualHeight)/2 + LUMO_Line.Y1, 0, 0);
-            
-
+            Delta_Label.Margin = new Thickness(HOMO_Line.X1 + ActualWidth / 10,
+                (HOMO_Line.Y1 - LUMO_Line.Y1 - Delta_Label.ActualHeight) / 2 + LUMO_Line.Y1, 0, 0);
 
             Arrow_Line.X1 = HOMO_Line.X1 + ActualWidth / 10;
             Arrow_Line.X2 = Arrow_Line.X1;
@@ -173,6 +181,21 @@ namespace Quantum
             Name_Label.Margin = new Thickness(0, HOMO_Image.Margin.Top + HOMO_Image.ActualHeight + 20, 0, 0);
 
             SelectedRect.Visibility = selected ? Visibility.Visible : Visibility.Hidden;
+        }
+
+        private void ContextEdit_Click(object sender, RoutedEventArgs e)
+        {
+            EditRequested?.Invoke(this, EventArgs.Empty);
+        }
+
+        private void ContextVisibility_Click(object sender, RoutedEventArgs e)
+        {
+            VisibilityRequested?.Invoke(this, EventArgs.Empty);
+        }
+
+        private void ContextDelete_Click(object sender, RoutedEventArgs e)
+        {
+            DeleteRequested?.Invoke(this, EventArgs.Empty);
         }
     }
 }
